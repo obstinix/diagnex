@@ -6,6 +6,8 @@ h1:focus, h2:focus { outline: 0; }
 .wide { position: relative; z-index: 1; max-width: calc(var(--page) + 32px); margin: 0 auto; padding: 16px; }
 .narrow { max-width: 720px; margin: 0 auto; }
 
+.alert-message { color: #4F4F4F !important; }
+
 /* Header */
 .topbar { --background: var(--accent-strong); --border-color: transparent; --color: #fff; --min-height: 56px; --padding-start: var(--gutter); --padding-end: var(--gutter); }
 .topbar ion-title { padding-inline: 0; font-family: var(--font-display); font-weight: 700; font-size: 24px; }
@@ -82,6 +84,7 @@ ion-tab-button.tab-selected ion-icon { color: var(--accent-strong); }
 .pain { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; font-weight: 500; }
 .pain b { color: var(--coral-text); font: 700 18px var(--font-mono); }
 ion-range { --bar-background: #F6C9CD; --bar-background-active: var(--accent-strong); --knob-background: var(--accent-strong); --pin-background: var(--coral-solid); }
+ion-range:focus-within::part(knob) { box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--text-primary); }
 ion-segment { margin-bottom: 24px; }
 ion-segment-button { --color: var(--text-secondary); --color-checked: var(--coral-text); --indicator-color: var(--accent-strong); min-width: 0; font-family: var(--font-body); letter-spacing: .5px; }
 .vitals { margin-top: 12px; }
@@ -189,3 +192,15 @@ ion-fab-button { --background: var(--accent-strong); --background-hover: var(--a
 }
 @media (max-width: 500px) { .fields.person { grid-template-columns: 1fr 2fr; } .fields.person label:last-child { grid-column: 1 / -1; } ion-segment-button { --padding-start: 4px; --padding-end: 4px; font-size: 13px; letter-spacing: 0; } }
 @media (max-width: 420px) { .fields { gap: 10px; } .fields label { font-size: 11.5px; } .symptom-card { padding: 20px 16px; } }
+
+/* Windows high-contrast mode replaces backgrounds, so anything shown by colour alone gets an outline there */
+@media (forced-colors: active) {
+  .symptom-chip-active, .answer-chip.on, .body-more .on, .side-switch [aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .alarm, .banner, .bubble.urgent, .ecard-head, .emergency-card, .card.on { border: 3px solid CanvasText; }
+  .analyze-button, .pill, .green-pill, .call, .chatbot-btn { border: 2px solid ButtonText !important; }
+  .part path { fill: Canvas; stroke: CanvasText; } .part.has path { fill: GrayText; } .part.on path { fill: Highlight; }
+  ion-range { forced-color-adjust: none; --bar-background: CanvasText; --bar-background-active: Highlight; --knob-background: Highlight; }
+  ion-segment-button { forced-color-adjust: none; --color: CanvasText; --color-checked: Highlight; --indicator-color: Highlight; } .segment-button-checked { text-decoration: underline; }
+  .chart-box { forced-color-adjust: none; background: #fff; color: #1A1A1A; } ion-fab-button { --border-width: 2px; --border-style: solid; --border-color: ButtonText; }
+  .condition-track, .condition-track div, .dot, .node, .gauge-steps i, .key i, .cd-care i { forced-color-adjust: none; }
+}

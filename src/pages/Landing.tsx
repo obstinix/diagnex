@@ -1,8 +1,9 @@
 import React from 'react';
-import { IonPage, IonContent, IonIcon, IonRouterLink, useIonRouter, useIonViewWillEnter } from '@ionic/react';
+import { IonPage, IonContent, IonIcon, useIonRouter, useIonViewWillEnter } from '@ionic/react';
 import { arrowForwardOutline, arrowDownOutline } from 'ionicons/icons';
 import { CONDITIONS, RULES, SYMPTOM_IDS } from '../engine/index.ts';
 import Logo from '../components/Logo';
+import PageLink from '../components/PageLink';
 import { Roll, RollNumber } from '../components/Roll';
 import Strips from '../components/Strips';
 import '../theme/landing.css';
@@ -112,7 +113,7 @@ const Landing: React.FC = () => {
             
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '24px' }}>
               <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>1</div>
+                <div aria-hidden="true" style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>1</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>📝 Describe Symptoms</h3>
                   <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#6B6B6B', lineHeight: 1.6 }}>Type what you feel in plain English, or tap it. Diagnex knows {SYMPTOM_IDS.length} symptoms, and it understands “no fever”.</p>
@@ -120,7 +121,7 @@ const Landing: React.FC = () => {
               </div>
               
               <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>2</div>
+                <div aria-hidden="true" style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>2</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>🔬 Danger Signs First</h3>
                   <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#6B6B6B', lineHeight: 1.6 }}>{RULES.length} fixed rules look for signs that need help now. Then your symptoms are compared with {CONDITIONS.length} conditions.</p>
@@ -128,7 +129,7 @@ const Landing: React.FC = () => {
               </div>
               
               <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
-                <div style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>3</div>
+                <div aria-hidden="true" style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>3</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>📊 See What to Do</h3>
                   <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#6B6B6B', lineHeight: 1.6 }}>See how soon to get help and which conditions fit, with sources. Then download a PDF report for your doctor.</p>
@@ -150,7 +151,7 @@ const Landing: React.FC = () => {
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 700, marginBottom: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}><Logo size={36} small="#FADADD" large="#FF8A80" />Diagnex</div>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#A0A0A0', maxWidth: '400px', margin: '0 auto 8px auto' }}>Not a substitute for professional medical advice. In an emergency, call your local emergency number.</p>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#A0A0A0' }}>Made with ❤️ for better health awareness</p>
-          <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}><IonRouterLink routerLink="/about" style={{ color: '#FADADD', textDecoration: 'underline' }}>How it works, limits and sources</IonRouterLink></p>
+          <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}><PageLink to="/about" style={{ color: '#FADADD', textDecoration: 'underline' }}>How it works, limits and sources</PageLink></p>
         </div>
       </IonContent>
     </IonPage>

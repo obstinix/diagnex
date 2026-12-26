@@ -1,10 +1,11 @@
 import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
-import { IonPage, IonContent, IonFab, IonFabButton, IonFabList, IonIcon, useIonToast, IonBackButton, IonButtons, IonButton, IonRouterLink, IonSpinner, useIonRouter, useIonViewDidEnter } from '@ionic/react';
+import { IonPage, IonContent, IonFab, IonFabButton, IonFabList, IonIcon, useIonToast, IonBackButton, IonButtons, IonButton, IonSpinner, useIonRouter, useIonViewDidEnter } from '@ionic/react';
 import { shareSocial, copyOutline, bookmarkOutline, addOutline, checkmarkCircle, downloadOutline } from 'ionicons/icons';
 import { advice, LOOK } from '../adapter';
 import ConditionCard from '../components/ConditionCard';
 import { Guard } from '../components/Guard';
 import FollowUpFlow from '../components/FollowUpFlow';
+import PageLink from '../components/PageLink';
 import { Roll, useSeen } from '../components/Roll';
 import TopBar from '../components/TopBar';
 import VitalsCard from '../components/VitalsCard';
@@ -75,8 +76,8 @@ const Results: React.FC = () => {
             {result.crisis && <div className="act"><p><b>If you might act on these thoughts, or have already hurt yourself, call {country.emergency || 'your local emergency number'}.</b> Otherwise, trained people will listen at any hour:</p>
               <p className="calls">{country.crisis && <a className="call" href={`tel:${country.crisis.number.replace(/ /g, '')}`}>Call {country.crisis.name}, {country.crisis.number}</a>}<a className="call quiet" href="https://findahelpline.com">Helplines in other countries</a></p>
               <p>Tell somebody near you, and do not stay alone if you can avoid it.</p></div>}
-            {emergency && !crisisOnly && <div className="act"><p className="calls">{country.emergency ? <a className="call" href={`tel:${country.emergency}`}>Call {country.emergency}</a> : <b>Call your local emergency number.</b>}<IonRouterLink className="call quiet" routerLink="/doctors">Find a hospital</IonRouterLink></p></div>}
-            {level === 'today' && <div className="act"><p className="calls"><IonRouterLink className="call quiet" routerLink="/doctors">Find care near you</IonRouterLink></p></div>}
+            {emergency && !crisisOnly && <div className="act"><p className="calls">{country.emergency ? <a className="call" href={`tel:${country.emergency}`}>Call {country.emergency}</a> : <b>Call your local emergency number.</b>}<PageLink className="call quiet" to="/doctors">Find a hospital</PageLink></p></div>}
+            {level === 'today' && <div className="act"><p className="calls"><PageLink className="call quiet" to="/doctors">Find care near you</PageLink></p></div>}
             <p className="small">This is not a medical diagnosis. {emergency ? '' : 'If you are worried, ask a doctor, whatever this page says.'}</p>
           </section>
 

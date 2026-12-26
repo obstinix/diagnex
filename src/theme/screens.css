@@ -55,7 +55,7 @@
 .entry-main[aria-expanded='true'] ion-icon { transform: rotate(180deg); }
 .entry-pick { position: absolute; right: 14px; bottom: 6px; display: flex; align-items: center; gap: 8px; min-height: 40px; color: var(--text-secondary); font-size: 13px; cursor: pointer; }
 .entry:has(.entry-more) .entry-pick { position: static; margin: 0 16px; }
-.entry-pick input, .print-only input { width: 18px; height: 18px; accent-color: var(--coral-solid); }
+.entry-pick input { width: 24px; height: 24px; margin: 0; accent-color: var(--coral-solid); }
 .entry-more { padding: 0 16px 16px; }
 .entry-more pre { margin: 0 0 14px; padding: 14px; border-radius: 12px; background: var(--bg-primary); font: 13px/1.6 var(--font-body); white-space: pre-wrap; overflow-wrap: anywhere; }
 .compare h2 { margin: 0 0 14px; font: 700 24px/1.2 var(--font-display); }
@@ -133,6 +133,7 @@
 /* Body map */
 .symptom-pick > .body-map { display: none; }
 .map-open > .body-map { display: block; margin-bottom: 20px; }
+.body-more { flex-wrap: wrap; }
 .map-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 16px; border: 1.500px solid var(--border-color); border-radius: 50px; background: #FFF5F7; color: var(--coral-text); font: 600 14px var(--font-body); cursor: pointer; } .map-toggle ion-icon { font-size: 20px; }
 .body-map svg { display: block; width: 100%; max-width: 210px; margin: 8px auto; }
 .part { outline: 0; cursor: pointer; } .part path { fill: #F9E1E3; stroke: #fff; stroke-width: 1.500; transition: fill .18s ease; }

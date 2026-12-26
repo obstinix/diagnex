@@ -18,7 +18,7 @@ const Compare: React.FC<{ a: Saved; b: Saved }> = ({ a, b }) => {
   const [old, now] = a.at < b.at ? [a, b] : [b, a], ra = readingsOf(old), rb = readingsOf(now);
   const step = LADDER.indexOf(now.level as typeof LADDER[number]) - LADDER.indexOf(old.level as typeof LADDER[number]), known = old.level !== 'unknown' && now.level !== 'unknown';
   const lists: [string, string[], string][] = [['New', now.symptoms.filter((s) => !old.symptoms.some((o) => same(o, s))), 'new'], ['Gone', old.symptoms.filter((s) => !now.symptoms.some((o) => same(o, s))), 'gone'], ['Still there', now.symptoms.filter((s) => old.symptoms.some((o) => same(o, s))), 'still']];
-  const change = (x?: number, y?: number, unit = '') => x === undefined && y === undefined ? null : <>{x === undefined ? 'not measured' : `${x}${unit}`} <span aria-label="to">→</span> <b>{y === undefined ? 'not measured' : `${y}${unit}`}</b></>;
+  const change = (x?: number, y?: number, unit = '') => x === undefined && y === undefined ? null : <>{x === undefined ? 'not measured' : `${x}${unit}`} <span aria-hidden="true">→</span><span className="sr-only"> to </span> <b>{y === undefined ? 'not measured' : `${y}${unit}`}</b></>;
   const readings = [['Temperature', change(ra.temperature, rb.temperature, ' °C')], ['Pulse', change(ra.pulse, rb.pulse, ' BPM')], ['Oxygen', change(ra.oxygen, rb.oxygen, '%')]] as const;
   // The boxes that open this may be further down the page.
   const box = useRef<HTMLElement>(null); useEffect(() => { box.current?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }, [a.id, b.id]);

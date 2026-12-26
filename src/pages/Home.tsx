@@ -83,7 +83,7 @@ const Home: React.FC = () => {
                   <div className="pain"><span id="pain">Pain Level (1–10)</span><b aria-hidden="true">{draft.pain}</b></div>
                   <IonRange aria-label="Pain level, 1 to 10" min={1} max={10} snaps ticks pin value={draft.pain} onIonInput={(e) => change({ pain: e.detail.value as number })} />
 
-                  <IonSegment aria-label="How bad is it?" value={draft.severity} onIonChange={(e) => change({ severity: e.detail.value as Severity })}>
+                  <IonSegment aria-label="How bad is it?" selectOnFocus value={draft.severity} onIonChange={(e) => change({ severity: e.detail.value as Severity })}>
                     {(['mild', 'moderate', 'severe'] as const).map((s) => <IonSegmentButton key={s} value={s}><IonLabel>{s}</IonLabel></IonSegmentButton>)}
                   </IonSegment>
 

@@ -64,7 +64,7 @@ const DoctorFinder: React.FC = () => {
                   {p.address && <p>{p.address}</p>}
                   {p.emergency && <p className="er">Marked as having an emergency department</p>}
                   <p className="place-hours"><IonIcon icon={timeOutline} aria-hidden="true" /><span>{p.hours ? <><span className="sr-only">Hours: </span>{hours(p.hours).map((h) => <span key={h}>{h}</span>)}</> : 'Opening hours not listed'}</span></p>
-                  <div className="row">{p.phone ? <a className="outline-pill" href={`tel:${p.phone.replace(/[^\d+]/g, '')}`} aria-label={`Call ${p.name}`}><IonIcon icon={callOutline} aria-hidden="true" />{p.phone}</a> : <span className="no-phone">No phone listed</span>}<a className="outline-pill" href={directions(p)} target="_blank" rel="noreferrer" aria-label={`Directions to ${p.name}`}><IonIcon icon={navigateOutline} aria-hidden="true" />Directions</a></div>
+                  <div className="row">{p.phone ? <a className="outline-pill" href={`tel:${p.phone.replace(/[^\d+]/g, '')}`} aria-label={`Call ${p.name}, ${p.phone}`}><IonIcon icon={callOutline} aria-hidden="true" />{p.phone}</a> : <span className="no-phone">No phone listed</span>}<a className="outline-pill" href={directions(p)} target="_blank" rel="noreferrer" aria-label={`Directions to ${p.name}`}><IonIcon icon={navigateOutline} aria-hidden="true" />Directions</a></div>
                 </li>)}</ul>
               </div>
               <p className="chart-note">Within {state.km} km. Volunteers keep this map, so call ahead to check that a place is open and can help. Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. <a href="https://www.openstreetmap.org/fixthemap">Report a map mistake</a>.</p></>}</section>}
