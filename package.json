@@ -1,41 +1,29 @@
 {
   "name": "diagnex",
   "private": true,
-  "version": "0.0.1",
+  "version": "2.0.0",
+  "license": "EPL-2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview"
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.ts && playwright test",
+    "sources": "node scripts/check-sources.ts"
   },
   "dependencies": {
-    "@capacitor/app": "latest",
-    "@capacitor/core": "latest",
-    "@capacitor/haptics": "latest",
-    "@capacitor/keyboard": "latest",
-    "@capacitor/status-bar": "latest",
-    "@ionic/react": "latest",
-    "@ionic/react-router": "latest",
-    "@types/qrcode": "^1.5.6",
-    "chart.js": "^4.5.1",
-    "html2canvas": "^1.4.1",
-    "ionicons": "latest",
-    "jspdf": "^4.2.1",
-    "qrcode": "^1.5.4",
-    "react": "^18.2.0",
-    "react-chartjs-2": "^5.3.1",
-    "react-dom": "^18.2.0",
-    "react-router": "^5.3.4",
-    "react-router-dom": "^5.3.4"
+    "@fontsource-variable/plus-jakarta-sans": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "latest",
-    "@types/react": "^18.0.27",
-    "@types/react-dom": "^18.0.10",
-    "@types/react-router": "^5.1.20",
-    "@types/react-router-dom": "^5.3.3",
-    "@vitejs/plugin-react": "^4.0.3",
-    "typescript": "^5.1.6",
-    "vite": "^4.3.9"
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   }
 }

@@ -1,0 +1,1 @@
+{ "name": "Diagnex", "short_name": "Diagnex", "description": "How soon should you get this seen?", "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }], "background_color": "#fff5f7", "theme_color": "#fff5f7", "display": "standalone", "start_url": "." }
