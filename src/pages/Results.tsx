@@ -3,6 +3,7 @@ import { IonPage, IonContent, IonFab, IonFabButton, IonFabList, IonIcon, useIonT
 import { shareSocial, copyOutline, bookmarkOutline, addOutline, checkmarkCircle, downloadOutline } from 'ionicons/icons';
 import { advice, LOOK } from '../adapter';
 import ConditionCard from '../components/ConditionCard';
+import { Guard } from '../components/Guard';
 import FollowUpFlow from '../components/FollowUpFlow';
 import { Roll, useSeen } from '../components/Roll';
 import TopBar from '../components/TopBar';
@@ -86,7 +87,7 @@ const Results: React.FC = () => {
 
           {crisisOnly ? null : <>
             {result.symptoms.length > 0 && <section aria-labelledby="visual"><h2 id="visual" className="section-title">Visual Insights</h2>
-              <div ref={chartBox}>{charts ? <Suspense fallback={<div className="chart-wait" />}><Charts view={view} /></Suspense> : <div className="chart-wait" />}</div></section>}
+              <div ref={chartBox}>{charts ? <Guard fallback={<p className="card">The charts could not be loaded. Everything they show is also written on this page.</p>}><Suspense fallback={<div className="chart-wait" />}><Charts view={view} /></Suspense></Guard> : <div className="chart-wait" />}</div></section>}
 
             {view.fits.length > 0 && <section aria-labelledby="fit"><h2 id="fit" className="section-title">{emergency ? 'Less Urgent Things That Share These Symptoms' : 'Possible Conditions'}</h2>
               <p className="under-title">{emergency ? 'Do not let this list delay you.' : 'These conditions share your symptoms. It may be one of them, or something else.'}</p>

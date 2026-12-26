@@ -280,3 +280,17 @@ test('conditions in the strips open by click and by keyboard, and rest for reduc
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
   expect(await page.locator('.marquee-content').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
 });
+
+test.describe('without the offline copy', () => {
+  test.use({ serviceWorkers: 'block' });
+  test('a chart that cannot load never takes the advice with it', async ({ page }) => {
+    await page.route('**/assets/Charts-*.js', (r) => r.abort());
+    await start(page, 'headache'); await analyze(page); await results(page);
+    await expect(await title(page)).toHaveText(/./); await page.getByRole('heading', { name: 'Visual Insights' }).scrollIntoViewIfNeeded();
+    await expect(page.getByText('The charts could not be loaded')).toBeVisible(); await expect(page.getByRole('heading', { name: 'Recommendations' })).toBeVisible();
+  });
+});
+
+test('every page names itself in the tab', async ({ page }) => {
+  for (const [path, name] of [['/history', 'History'], ['/doctors', 'Find care'], ['/profile', 'Profile'], ['/results', 'Results'], ['/about', 'How it works']] as const) { await page.goto(path); await expect(page).toHaveTitle(`${name} - Diagnex`); }
+});

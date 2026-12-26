@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { IonContent, IonIcon, IonPage, IonSpinner } from '@ionic/react';
 import { businessOutline, callOutline, locationOutline, medkitOutline, navigateOutline, personOutline, pulseOutline, timeOutline } from 'ionicons/icons';
 import { CareError, directions, findPlace, here, near, type Place, type Spot } from '../care';
+import { Guard } from '../components/Guard';
 import TopBar from '../components/TopBar';
 import { useSession } from '../session';
 import { COUNTRIES } from '../store';
@@ -57,7 +58,7 @@ const DoctorFinder: React.FC = () => {
             {state.list.length === 0 ? <p>OpenStreetMap has nothing within {state.km} km. That does not mean there is nothing. Try a larger town, or <a href={`https://www.google.com/maps/search/hospital/@${state.spot.lat},${state.spot.lon},12z`}>search on Google Maps</a>.</p> : <>
               <div className="care-types" role="group" aria-label="Type">{TYPES.map(([t, many, icon]) => { const n = state.list!.filter((p) => p.kind === t).length; return <button key={t} type="button" className={t === type ? 'symptom-chip-active' : 'symptom-chip-default'} aria-pressed={t === type} disabled={!n} onClick={() => { setType(t); setActive(''); }}><IonIcon icon={icon} aria-hidden="true" />{many} {n}</button>; })}</div>
               <div className="care-found">
-                <Suspense fallback={<div className="care-map" />}><CareMap spot={state.spot} places={shown} active={active} onPick={fromMap} /></Suspense>
+                <Guard fallback={<p className="card">The map could not be loaded. The list has the same places.</p>}><Suspense fallback={<div className="care-map" />}><CareMap spot={state.spot} places={shown} active={active} onPick={fromMap} /></Suspense></Guard>
                 <ul className="places" ref={cards}>{shown.map((p) => <li key={p.id} data-id={p.id} className={`card ${active === p.id ? 'on' : ''}`} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setActive(p.id); }} onFocus={() => setActive(p.id)}>
                   <div className="place-head"><h3>{p.name}</h3><span>{p.km < 1 ? 'Less than 1 km' : `About ${Math.round(p.km)} km`}</span></div>
                   {p.address && <p>{p.address}</p>}

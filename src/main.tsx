@@ -5,6 +5,7 @@ import '@fontsource-variable/plus-jakarta-sans';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { Broken, Guard } from './components/Guard';
 import { startTilt } from './motion';
 
 // Links and bookmarks from version 2 used #/care, #/you and #/about.
@@ -13,5 +14,5 @@ const moved = OLD_LINKS[location.hash];
 if (moved) history.replaceState(null, '', moved);
 
 startTilt();
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><Guard fallback={<Broken />}><App /></Guard></StrictMode>);
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => { /* the site works without it */ });
