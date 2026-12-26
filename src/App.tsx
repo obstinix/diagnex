@@ -17,6 +17,7 @@ import History from './pages/History';
 import DoctorFinder from './pages/DoctorFinder';
 import Profile from './pages/Profile';
 import Landing from './pages/Landing';
+import ChatBot from './components/ChatBot';
 import About from './pages/About';
 import { SessionProvider } from './session';
 
@@ -32,7 +33,8 @@ import '@ionic/react/css/flex-utils.css';
 import '@ionic/react/css/display.css';
 import './theme/variables.css';
 import './theme/app.css';
-import './theme/interim.css';
+import './theme/screens.css';
+import './theme/motion.css';
 
 // One look on every device, as in the original on the web.
 setupIonicReact({ mode: 'md' });
@@ -75,6 +77,7 @@ const App: React.FC = () => (
           </IonTabButton>
         </IonTabBar></nav>
       </IonTabs>
+      <ChatBot />
     </IonReactRouter>
     </SessionProvider>
   </IonApp>

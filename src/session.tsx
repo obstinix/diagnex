@@ -1,7 +1,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { check, type Outcome } from './adapter';
 import { imply, read, reading, withReadings, type Answers, type Person, type Readings, type SymptomId } from './engine/index.ts';
-import { store, type Draft, type Profile } from './store';
+import { store, type Draft, type Profile, type Saved } from './store';
 
 export const EMPTY: Draft = { answers: {}, unsure: [], text: '', days: '', temperature: '', pulse: '', oxygen: '', pain: 1, severity: 'mild' };
 
@@ -27,7 +27,7 @@ export interface Finished { draft: Draft; profile: Profile; at: Date }
 interface Session {
   draft: Draft; change: (patch: Partial<Draft>) => void; mark: (id: SymptomId, value: boolean | undefined) => void;
   profile: Profile; setProfile: (p: Profile) => void;
-  now: Case; finished: Finished | undefined; finish: () => void; answer: (id: SymptomId, value: boolean | undefined) => void; restart: () => void;
+  now: Case; finished: Finished | undefined; finish: () => void; answer: (id: SymptomId, value: boolean | undefined) => void; restart: () => void; open: (h: Saved) => void; tell: (answers: Answers) => void;
 }
 const Context = createContext<Session>(null!);
 export const useSession = () => useContext(Context);
@@ -43,6 +43,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     mark: (id, value) => setDraft((d) => put(d, id, value)),
     answer: (id, value) => { setDraft((d) => put(d, id, value, value === undefined)); setFinished((f) => f && { ...f, draft: put(f.draft, id, value, value === undefined) }); },
     finish: () => setFinished({ draft, profile, at: new Date() }),
+    // Opens a saved check with the age and sex it was made with.
+    open: (h) => { if (h.draft) setFinished({ draft: { ...EMPTY, ...h.draft }, profile: { ...profile, ...h.person }, at: new Date(h.at) }); },
+    // Symptoms told to the assistant. A "no" never replaces a "yes".
+    tell: (heard) => { const next = { ...draft, answers: { ...draft.answers } }; for (const [id, v] of Object.entries(heard) as [SymptomId, boolean][]) if (v || next.answers[id] === undefined) next.answers[id] = v; setDraft(next); setFinished({ draft: next, profile, at: new Date() }); },
     restart: () => { setDraft(EMPTY); setFinished(undefined); },
   }}>{children}</Context.Provider>;
 }
