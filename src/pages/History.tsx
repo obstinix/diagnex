@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { calm } from '../motion';
 import { IonButton, IonContent, IonIcon, IonPage, useIonAlert, useIonRouter, useIonViewWillEnter } from '@ionic/react';
 import { chevronDownOutline, timeOutline } from 'ionicons/icons';
 import { LADDER, LOOK } from '../adapter';
@@ -19,8 +20,10 @@ const Compare: React.FC<{ a: Saved; b: Saved }> = ({ a, b }) => {
   const lists: [string, string[], string][] = [['New', now.symptoms.filter((s) => !old.symptoms.some((o) => same(o, s))), 'new'], ['Gone', old.symptoms.filter((s) => !now.symptoms.some((o) => same(o, s))), 'gone'], ['Still there', now.symptoms.filter((s) => old.symptoms.some((o) => same(o, s))), 'still']];
   const change = (x?: number, y?: number, unit = '') => x === undefined && y === undefined ? null : <>{x === undefined ? 'not measured' : `${x}${unit}`} <span aria-label="to">→</span> <b>{y === undefined ? 'not measured' : `${y}${unit}`}</b></>;
   const readings = [['Temperature', change(ra.temperature, rb.temperature, ' °C')], ['Pulse', change(ra.pulse, rb.pulse, ' BPM')], ['Oxygen', change(ra.oxygen, rb.oxygen, '%')]] as const;
+  // The boxes that open this may be further down the page.
+  const box = useRef<HTMLElement>(null); useEffect(() => { box.current?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }, [a.id, b.id]);
   return (
-    <section className="card compare" aria-labelledby="compare" role="region">
+    <section ref={box} className="card compare" aria-labelledby="compare" role="region">
       <h2 id="compare">{!known ? 'Two checks compared' : step > 0 ? 'More urgent than before' : step < 0 ? 'Less urgent than before' : 'The same urgency as before'}</h2>
       <div className="compare-levels">{[old, now].map((h, i) => <div key={h.id} style={{ background: look(h.level).tint, borderColor: look(h.level).color }}><small>{i ? 'Later' : 'Earlier'}, {when(h)}</small><b>{look(h.level).title}</b></div>)}</div>
       <div className="compare-lists">{lists.map(([t, l, c]) => <div key={t}><h3>{t}</h3>{l.length ? <ul>{l.map((s) => <li key={s} className={c}>{s}</li>)}</ul> : <p>None</p>}</div>)}</div>
