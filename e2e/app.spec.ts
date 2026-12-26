@@ -20,7 +20,7 @@ const results = (page: Page) => page.getByRole('button', { name: 'See My Results
 async function title(page: Page) { const shown = page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)'); await expect(shown).toHaveCount(1); return shown.getByRole('heading', { level: 1 }); }
 const pick = (page: Page, question: string, answer: string) => page.getByRole('group', { name: question }).getByRole('button', { name: answer, exact: true }).click();
 async function start(page: Page, text: string, age = '34') {
-  await page.goto('/home'); await page.getByLabel('Describe your symptoms').fill(text); await page.getByLabel('Age').fill(age);
+  await page.goto('/home'); await page.getByLabel('Describe your symptoms').fill(text); await page.getByLabel('Age', { exact: true }).fill(age);
 }
 
 test('the landing page leads to the check, and claims only what is true', async ({ page }) => {
@@ -51,15 +51,15 @@ test('from words to a result, with questions that change it', async ({ page }) =
   await page.getByRole('button', { name: 'Save on this device' }).click();
   await expect(page.getByText('Analysis saved to history')).toBeVisible();
   await page.getByRole('tab', { name: 'History' }).click();
-  await page.locator('summary').first().click();
+  await page.getByRole('button', { name: /See a Doctor Soon/ }).click();
   await expect(page.locator('pre')).toContainText('Does not have: high temperature');
   await page.getByRole('tab', { name: 'Profile' }).click();
-  await expect(await title(page)).toHaveText('About you');
+  await expect(await title(page)).toHaveText('Your profile');
   await expect(page.getByRole('textbox', { name: 'Age' })).toHaveValue('34');
   await check(page);
   await page.getByRole('button', { name: 'Erase', exact: true }).click(); await page.getByRole('button', { name: 'Erase it all' }).click();
   await page.getByRole('tab', { name: 'History' }).click();
-  await expect(page.getByText('Nothing saved.')).toBeVisible();
+  await expect(page.getByText('No analyses yet')).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('diagnex')))).toEqual([]);
 });
 
@@ -116,13 +116,13 @@ test('every dead end explains itself', async ({ page }) => {
   await page.getByRole('button', { name: 'Cough', exact: true }).first().click();
   await analyze(page);
   await expect(page.getByRole('alert')).toContainText('Enter your age');
-  await expect(page.getByLabel('Age')).toBeFocused();
-  await page.getByLabel('Age').fill('7'); await analyze(page);
+  await expect(page.getByLabel('Age', { exact: true })).toBeFocused();
+  await page.getByLabel('Age', { exact: true }).fill('7'); await analyze(page);
   await expect(page.getByRole('alert')).toContainText('aged 12 and over');
-  await page.getByLabel('Age').fill('40'); await page.getByLabel('Temp').fill('385');
+  await page.getByLabel('Age', { exact: true }).fill('40'); await page.getByRole('textbox', { name: 'Temp' }).fill('385');
   await expect(page.getByText('between 30 and 43')).toBeVisible();
   await analyze(page); await expect(page.getByRole('alert')).toContainText('correct the marked readings');
-  await page.getByLabel('Temp').fill('101.3');
+  await page.getByRole('textbox', { name: 'Temp' }).fill('101.3');
   await expect(page.getByText('101.3°F is 38.5°C.')).toBeVisible();
   await analyze(page);
   await expect(page.getByRole('button', { name: 'See My Results' })).toBeVisible();
@@ -152,14 +152,17 @@ test('care by location: sends a rounded position and sorts by distance', async (
   await context.grantPermissions(['geolocation']); await context.setGeolocation({ latitude: 18.520432, longitude: 73.856743 });
   let sent = '';
   await page.route('**/api/interpreter', (r) => { sent = decodeURIComponent(r.request().postData()!); return r.fulfill({ json: answer }); });
+  await page.route('https://tile.openstreetmap.org/**', (r) => r.abort());
   await page.goto('/doctors');
   await page.getByRole('button', { name: 'Use my location' }).click();
-  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['Test Hospital', 'Far Hospital']);
+  await expect(page.locator('.places').getByRole('heading', { level: 3 })).toHaveText(['Test Hospital', 'Far Hospital']);
+  await expect(page.getByRole('link', { name: 'OpenStreetMap contributors' }).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Far Hospital' }).click(); await expect(page.locator('.places .on')).toContainText('Far Hospital');
   expect(sent).toContain('18.52,73.86'); expect(sent).not.toContain('18.520432');
   await expect(page.getByRole('link', { name: 'Call Test Hospital' })).toHaveAttribute('href', 'tel:+912012345678');
   await expect(page.getByRole('button', { name: 'Clinics 1' })).toBeVisible();
   await page.getByRole('button', { name: 'Pharmacies 1' }).click();
-  await expect(page.getByText('Hours: Mo-Sa 09:00-21:00')).toBeVisible();
+  await expect(page.getByText('Mon-Sat 09:00-21:00')).toBeVisible();
   await check(page);
 });
 
@@ -181,7 +184,7 @@ test('works offline after the first visit, and asks nobody else', async ({ page,
   const others: string[] = []; page.on('request', (r) => { if (!r.url().startsWith('http://localhost:4195') && !r.url().startsWith('data:')) others.push(r.url()); });
   await page.goto('/home'); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(async () => (await caches.keys()).length > 0 && (await (await caches.open((await caches.keys())[0]!)).keys()).length > 5);
   await context.setOffline(true); await page.reload();
-  await page.getByLabel('Describe your symptoms').fill('sneezing and itchy eyes'); await page.getByLabel('Age').fill('30'); await analyze(page); await results(page);
+  await page.getByLabel('Describe your symptoms').fill('sneezing and itchy eyes'); await page.getByLabel('Age', { exact: true }).fill('30'); await analyze(page); await results(page);
   await expect(page.getByRole('img', { name: /^Urgency/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hay fever' })).toBeVisible();
   expect(others).toEqual([]);
@@ -189,12 +192,91 @@ test('works offline after the first visit, and asks nobody else', async ({ page,
 
 test('damaged saved data does not break the app', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('diagnex.profile', '{"age":5,"country":"ZZ"'); localStorage.setItem('diagnex.history', '[1,{"x":2}]'); });
-  await page.goto('/history'); await expect(page.getByText('Nothing saved.')).toBeVisible();
+  await page.goto('/history'); await expect(page.getByText('No analyses yet')).toBeVisible();
   await page.goto('/#/about'); await check(page);
 });
 
 test('a check saved by the first version can still be opened', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('diagnex_profile', JSON.stringify({ name: 'Sample', age: '52', gender: 'Male' })); localStorage.setItem('diagnex_history', JSON.stringify([{ id: '1', timestamp: '2026-06-01T10:00:00.000Z', symptoms: 'Fever, Cough', result: { severity: 'high', severityLabel: 'Seek Care Today', conditions: [{ name: 'Influenza', likelihood: 40 }] } }])); });
-  await page.goto('/history'); await expect(page.getByText('Seek Care Today: fever, cough')).toBeVisible();
-  await page.goto('/home'); await expect(page.getByLabel('Age')).toHaveValue('52');
+  await page.goto('/history'); await expect(page.getByRole('button', { name: /Influenza/ })).toContainText('Seek Care Today');
+  await page.goto('/home'); await expect(page.getByLabel('Age', { exact: true })).toHaveValue('52');
+});
+
+// --- Restored screens and upgrades --------------------------------------------------------
+
+const SAVED = [
+  { id: 'a', at: '2026-12-20T09:00:00.000Z', level: 'soon', symptoms: ['Cough', 'Shortness of breath'], matches: ['Chest infection'], summary: 'Temperature: 37.4 °C\nPulse: 88 per minute' },
+  { id: 'b', at: '2026-12-18T09:00:00.000Z', level: 'today', symptoms: ['High temperature', 'Cough'], matches: ['Flu'], summary: 'x', readings: { temperature: 39.2, pulse: 104, oxygen: 95 } },
+];
+
+test('the guide warns at once, and takes symptoms to the check', async ({ page }) => {
+  await page.goto('/home');
+  await page.getByRole('button', { name: 'Open the guide' }).click();
+  const box = page.getByLabel('Message'), guide = page.getByRole('dialog', { name: 'Diagnex guide' });
+  await expect(box).toBeFocused();
+  await box.fill('where do I find the PDF?'); await box.press('Enter');
+  await expect(guide.getByRole('button', { name: 'Open Results' })).toBeVisible();
+  await box.fill('chest pain and sweating'); await box.press('Enter');
+  await expect(guide.getByRole('alert')).toContainText('This may be an emergency', { timeout: 300 });
+  await expect(guide.getByRole('link', { name: 'Call 112' })).toHaveAttribute('href', 'tel:112');
+  await check(page);
+  await page.keyboard.press('Escape'); await expect(page.getByRole('button', { name: 'Open the guide' })).toBeFocused();
+  await page.getByRole('button', { name: 'Open the guide' }).click(); await guide.getByRole('button', { name: 'Show what to do' }).click();
+  await expect(await title(page)).toHaveText('Get Emergency Help Now');
+});
+
+test('the body map offers the symptoms of an area, by mouse and keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/home');
+  await page.getByRole('button', { name: 'Tummy', exact: true }).click();
+  await page.getByRole('group', { name: 'Tummy', exact: true }).getByRole('button', { name: 'Constipation' }).click();
+  await expect(page.getByRole('button', { name: 'Constipation, remove' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tummy, 1 chosen' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('button', { name: 'Lower back' }).focus(); await page.keyboard.press('Enter');
+  await expect(page.getByRole('group', { name: 'Lower back' }).getByRole('button', { name: 'Back pain' })).toBeVisible();
+  await check(page);
+  await page.setViewportSize({ width: 375, height: 800 }); await expect(page.getByRole('group', { name: 'Body map' })).toBeHidden();
+  await page.getByRole('button', { name: 'Point to it on a body map' }).click(); await expect(page.getByRole('group', { name: 'Body map' })).toBeVisible();
+});
+
+test('history compares two checks, shows readings, and deletes', async ({ page }) => {
+  await page.addInitScript((h) => { if (!localStorage.length) localStorage.setItem('diagnex.history', JSON.stringify(h)); }, SAVED);
+  await page.goto('/history');
+  for (const box of await page.getByRole('checkbox').all()) await box.check();
+  const compare = page.getByRole('region', { name: 'Less urgent than before' });
+  await expect(compare).toContainText('Shortness of breath'); await expect(compare).toContainText('39.2 °C → 37.4 °C');
+  await expect(page.getByRole('img', { name: /^Temperature: 39.2 °C on 18 Dec, 37.4 °C on 20 Dec/ })).toBeVisible();
+  await check(page);
+  await page.getByRole('button', { name: /Chest infection/ }).click(); await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('Chest infection')).toHaveCount(0);
+});
+
+test('the PDF report downloads with one click, also offline', async ({ page, context }) => {
+  await page.goto('/home'); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(async () => (await caches.keys()).length > 0 && (await (await caches.open((await caches.keys())[0]!)).keys()).length > 5);
+  await page.reload(); await context.setOffline(true);
+  await page.getByLabel('Describe your symptoms').fill('sneezing and itchy eyes'); await page.getByLabel('Age', { exact: true }).fill('30'); await analyze(page); await results(page);
+  const file = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download Full Report (PDF)' }).click();
+  const bytes = readFileSync(await (await file).path());
+  expect((await file).suggestedFilename()).toMatch(/^Diagnex-report-\d{4}-\d\d-\d\d\.pdf$/); expect(bytes.subarray(0, 5).toString()).toBe('%PDF-'); expect(bytes.length).toBeGreaterThan(20_000);
+});
+
+test('the emergency card shows the profile, saves as a picture, and prints alone', async ({ page }) => {
+  await page.goto('/profile');
+  await page.getByLabel('Full name').fill('Asha Rao'); await page.getByLabel('Blood type').selectOption('O+'); await page.getByLabel('Known allergies').fill('Penicillin'); await page.getByLabel('Emergency contact').fill('Ravi 98000');
+  const card = page.getByRole('region', { name: 'Emergency Card' }); for (const t of ['Asha Rao', 'O+', 'Penicillin', 'Ravi 98000']) await expect(card).toContainText(t);
+  await check(page);
+  const file = page.waitForEvent('download'); await page.getByRole('button', { name: 'Save picture' }).click(); expect((await file).suggestedFilename()).toBe('Diagnex-emergency-card.png');
+  await page.emulateMedia({ media: 'print' }); await expect(page.locator('.print-only')).toBeVisible(); await expect(page.locator('ion-app')).toBeHidden();
+});
+
+test('conditions in the strips open by click and by keyboard, and rest for reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const strip = page.getByRole('group', { name: /^Conditions/ }).first(); await strip.scrollIntoViewIfNeeded();
+  await strip.getByRole('button', { name: 'Common cold' }).focus(); await page.keyboard.press('ArrowRight'); await expect(strip.getByRole('button', { name: 'Flu', exact: true })).toBeFocused();
+  await expect(strip.getByRole('button', { name: 'Flu', exact: true })).toBeInViewport();
+  await page.keyboard.press('Enter'); await expect(page.getByRole('dialog', { name: 'Flu' })).toContainText('Read on nhs.uk');
+  await check(page);
+  await page.keyboard.press('Escape'); await expect(page.getByRole('dialog', { name: 'Flu' })).toBeHidden();
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
+  expect(await page.locator('.marquee-content').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
 });
