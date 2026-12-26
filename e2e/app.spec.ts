@@ -18,8 +18,11 @@ async function check(page: Page) {
 const go = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
 const analyze = (page: Page) => page.getByRole('button', { name: 'Analyze Symptoms' }).click();
 const results = (page: Page) => page.getByRole('button', { name: 'See My Results' }).click();
-/** Waits until the page change is over and exactly one page is left on screen, then returns its heading. */
-async function title(page: Page) { const shown = page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)'); await expect(shown).toHaveCount(1); return shown.getByRole('heading', { level: 1 }); }
+/**
+ * The heading of the page on screen. While one page replaces another, both are there for a moment, and a slow machine can look
+ * just then. So this takes the newest one, and every check on it waits until the right page has arrived.
+ */
+async function title(page: Page) { const shown = page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)'); await expect(shown).toHaveCount(1); return shown.last().getByRole('heading', { level: 1 }); }
 const pick = (page: Page, question: string, answer: string) => page.getByRole('group', { name: question }).getByRole('button', { name: answer, exact: true }).click();
 async function start(page: Page, text: string, age = '34') {
   await page.goto('/home'); await page.getByLabel('Describe your symptoms').fill(text); await page.getByLabel('Age', { exact: true }).fill(age);
