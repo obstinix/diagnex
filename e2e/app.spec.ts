@@ -15,6 +15,7 @@ async function check(page: Page) {
     expect(await page.evaluate(async () => { const c = [...document.querySelectorAll<HTMLIonContentElement>('.ion-page:not(.ion-page-hidden) ion-content')].at(-1)!, s = await c.getScrollElement(); return s.scrollWidth - s.clientWidth; }), `content at ${width}`).toBeLessThanOrEqual(0);
   }
 }
+const go = (page: Page, name: string) => page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
 const analyze = (page: Page) => page.getByRole('button', { name: 'Analyze Symptoms' }).click();
 const results = (page: Page) => page.getByRole('button', { name: 'See My Results' }).click();
 /** Waits until the page change is over and exactly one page is left on screen, then returns its heading. */
@@ -51,15 +52,15 @@ test('from words to a result, with questions that change it', async ({ page }) =
   await page.getByRole('button', { name: 'Save, copy or share' }).click();
   await page.getByRole('button', { name: 'Save on this device' }).click();
   await expect(page.getByText('Analysis saved to history')).toBeVisible();
-  await page.getByRole('tab', { name: 'History' }).click();
+  await go(page, 'History');
   await page.getByRole('button', { name: /See a Doctor Soon/ }).click();
   await expect(page.locator('pre')).toContainText('Does not have: high temperature');
-  await page.getByRole('tab', { name: 'Profile' }).click();
+  await go(page, 'Profile');
   await expect(await title(page)).toHaveText('Your profile');
   await expect(page.getByRole('textbox', { name: 'Age' })).toHaveValue('34');
   await check(page);
   await page.getByRole('button', { name: 'Erase', exact: true }).click(); await page.getByRole('button', { name: 'Erase it all' }).click();
-  await page.getByRole('tab', { name: 'History' }).click();
+  await go(page, 'History');
   await expect(page.getByText('No analyses yet')).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('diagnex')))).toEqual([]);
 });
@@ -99,9 +100,9 @@ test('thoughts of suicide lead to a helpline', async ({ page }) => {
 test('pain raises the advice and never lowers it', async ({ page }) => {
   await start(page, 'runny nose, sneezing, sore throat and cough'); await analyze(page); await results(page);
   await expect(await title(page)).toHaveText('Monitor at Home');
-  await page.getByRole('tab', { name: 'Home' }).click();
+  await go(page, 'Check');
   await page.locator('ion-segment-button[value=severe]').click(); await analyze(page);
-  const go = page.getByRole('button', { name: 'See My Results' }); if (await go.isVisible()) await go.click();
+  const see = page.getByRole('button', { name: 'See My Results' }); if (await see.isVisible()) await see.click();
   await expect(await title(page)).toHaveText('See a Doctor Soon');
   await expect(page.getByText('You rated your symptoms severe')).toBeVisible();
 });
@@ -227,7 +228,8 @@ test('the guide warns at once, and takes symptoms to the check', async ({ page }
 });
 
 test('the body map offers the symptoms of an area, by mouse and keyboard', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/home');
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/home'); await expect(page.getByRole('group', { name: 'Body map' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Body map' }).click();
   await page.getByRole('button', { name: 'Tummy', exact: true }).click();
   await page.getByRole('group', { name: 'Tummy', exact: true }).getByRole('button', { name: 'Constipation' }).click();
   await expect(page.getByRole('button', { name: 'Constipation, remove' })).toBeVisible();
@@ -236,8 +238,9 @@ test('the body map offers the symptoms of an area, by mouse and keyboard', async
   await page.getByRole('button', { name: 'Lower back' }).focus(); await page.keyboard.press('Enter');
   await expect(page.getByRole('group', { name: 'Lower back' }).getByRole('button', { name: 'Back pain' })).toBeVisible();
   await check(page);
-  await page.setViewportSize({ width: 375, height: 800 }); await expect(page.getByRole('group', { name: 'Body map' })).toBeHidden();
-  await page.getByRole('button', { name: 'Point to it on a body map' }).click(); await expect(page.getByRole('group', { name: 'Body map' })).toBeVisible();
+  // On a phone, the symptoms of an area come into view by themselves.
+  await page.setViewportSize({ width: 375, height: 800 }); await page.getByRole('button', { name: 'Front', exact: true }).click(); await page.getByRole('button', { name: 'Legs and feet' }).click({ position: { x: 25, y: 40 } });
+  await expect(page.getByRole('group', { name: 'Legs and feet' }).getByRole('button').first()).toBeInViewport();
 });
 
 test('history compares two checks, shows readings, and deletes', async ({ page }) => {
@@ -326,4 +329,26 @@ test('charts, map and PDF stay out of the first download, and the main file stay
   expect(scripts.filter((u) => /Charts|CareMap|report/.test(u))).toEqual([]);
   const main = readdirSync('dist/assets').filter((f) => /^index-.*\.js$/.test(f)); expect(main).toHaveLength(1);
   expect(gzipSync(readFileSync(`dist/assets/${main[0]}`)).length).toBeLessThan(240_000);
+});
+
+test('the front page is never more than one step away, and its body map leads to the check', async ({ page }) => {
+  await page.goto('/#/'); await expect(await title(page)).toHaveText(/Know what your/); // the address used by version 2
+  for (const name of ['Check', 'Results', 'History', 'Find Care', 'Profile']) { await go(page, name); await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name })).toHaveAttribute('aria-current', 'page'); }
+  await go(page, 'Home'); await expect(await title(page)).toHaveText(/Know what your/);
+  await page.getByRole('button', { name: 'Tummy', exact: true }).click(); await page.getByRole('group', { name: 'Tummy', exact: true }).getByRole('button', { name: 'Bloating' }).click();
+  await page.getByRole('button', { name: 'Check 1 symptom' }).click(); await expect(page.getByRole('button', { name: 'Bloating, remove' })).toBeVisible();
+  await page.getByRole('link', { name: 'Diagnex, front page' }).last().click(); await expect(await title(page)).toHaveText(/Know what your/);
+});
+
+test('the front page warns about danger too', async ({ page }) => {
+  await page.goto('/'); await page.getByRole('button', { name: 'Chest', exact: true }).click(); await page.getByRole('button', { name: /^Squeezing or crushing/ }).click();
+  await expect(page.getByRole('alert')).toContainText('This may be an emergency', { timeout: 300 }); await expect(page.getByRole('alert').getByRole('button')).toBeInViewport({ ratio: 1 });
+  await check(page); await page.getByRole('button', { name: 'Show what to do' }).click(); await expect(await title(page)).toHaveText('Get Emergency Help Now');
+});
+
+test('the navigation is at the top on computers, at the bottom on phones, and covers nothing', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Main' }); await page.goto('/profile');
+  await page.setViewportSize({ width: 1280, height: 800 }); expect((await nav.boundingBox())!.y).toBeLessThan(20);
+  await page.setViewportSize({ width: 320, height: 700 }); const box = (await nav.boundingBox())!; expect(box.y).toBeGreaterThan(600); expect(await nav.getByRole('link').evaluateAll((l) => l.every((a) => a.scrollWidth <= a.clientWidth))).toBe(true);
+  const last = page.getByRole('button', { name: 'Erase', exact: true }); await page.evaluate(async () => { const c = [...document.querySelectorAll<HTMLIonContentElement>('.ion-page:not(.ion-page-hidden) ion-content')].at(-1)!; await c.scrollToBottom(0); }); const b = (await last.boundingBox())!; expect(b.y + b.height).toBeLessThan(box.y);
 });
