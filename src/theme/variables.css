@@ -1,0 +1,70 @@
+:root {
+  /* Brand */
+  --bg-primary: #FFF5F7;
+  --bg-surface: #FFFFFF;
+  --accent-soft: #FADADD;
+  --accent-strong: #E85A5A;
+  --accent-coral: #FF8A80;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --border-color: #F0D6DA;
+
+  /* Ionic overrides */
+  --ion-color-primary: #E85A5A;
+  --ion-color-primary-rgb: 232,90,90;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #cc4f4f;
+  --ion-color-primary-tint: #ea6b6b;
+
+  --ion-color-secondary: #FADADD;
+  --ion-color-secondary-rgb: 250,218,221;
+  --ion-color-secondary-contrast: #1A1A1A;
+
+  --ion-color-tertiary: #10B981;
+  --ion-color-tertiary-rgb: 16,185,129;
+  --ion-color-tertiary-contrast: #ffffff;
+
+  --ion-background-color: #FFF5F7;
+  --ion-text-color: #1A1A1A;
+
+  --glass-bg: rgba(255, 255, 255, 0.80);
+  --glass-blur: blur(20px);
+  --card-shadow: 0 4px 24px rgba(232, 90, 90, 0.08);
+  --card-radius: 20px;
+
+  /* Severity colors */
+  --severity-low: #10B981;
+  --severity-medium: #F59E0B;
+  --severity-high: #F97316;
+  --severity-critical: #EF4444;
+
+  --font-display: 'Cormorant Garamond', serif;
+}
+
+ion-tab-bar {
+  --background: white;
+  --border: none;
+  box-shadow: 0 -4px 20px rgba(232,90,90,0.08);
+  border-top: 1px solid var(--border-color);
+}
+
+ion-tab-button {
+  --color: #6B6B6B;
+  --color-selected: var(--accent-strong);
+}
+
+/* Fade + slide in */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in {
+  animation: fadeSlideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes criticalPulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+  70% { box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
