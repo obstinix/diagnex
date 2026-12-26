@@ -1,91 +1,38 @@
-import React from 'react';
-import { IonChip, IonLabel } from '@ionic/react';
+import React, { useState } from 'react';
+import { read, SYMPTOM_IDS, SYMPTOMS, type Answers, type SymptomId } from '../engine/index.ts';
 
-interface Props {
-  symptomsText: string;
-  onToggle: (symptom: string) => void;
-}
+interface Props { answers: Answers; onToggle: (id: SymptomId) => void }
 
-const SYMPTOM_CATEGORIES = [
-  { name: 'Common',      chips: ['Fever', 'Headache', 'Fatigue', 'Nausea', 'Cough', 'Sore Throat', 'Chills', 'Night Sweats'] },
-  { name: 'Pain',        chips: ['Chest Pain', 'Back Pain', 'Stomach Pain', 'Joint Pain', 'Muscle Pain'] },
-  { name: 'Cardiac',     chips: ['Rapid Heartbeat', 'Palpitations', 'Irregular Heartbeat', 'Low Blood Pressure'] },
-  { name: 'Respiratory', chips: ['Shortness of Breath', 'Wheezing', 'Runny Nose', 'Difficulty Breathing'] },
-  { name: 'Digestive',   chips: ['Vomiting', 'Diarrhea', 'Bloating', 'Heartburn', 'Loss of Appetite'] },
-  { name: 'Neuro',       chips: ['Dizziness', 'Confusion', 'Numbness', 'Vision Problems', 'Balance Issues'] },
-  { name: 'Skin',        chips: ['Rash', 'Jaundice', 'Pale Skin', 'Swelling'] },
+/** The original groups. Names are kept where the engine knows exactly that symptom, and made precise where it means something narrower. */
+const SYMPTOM_CATEGORIES: { name: string; chips: [SymptomId, string][] }[] = [
+  { name: 'Common', chips: [['fever', 'Fever'], ['headache', 'Headache'], ['tired', 'Fatigue'], ['nausea', 'Nausea'], ['cough', 'Cough'], ['soreThroat', 'Sore Throat'], ['chills', 'Chills'], ['sweats', 'Night Sweats']] },
+  { name: 'Pain', chips: [['chestPain', 'Chest Pain'], ['backPain', 'Back Pain'], ['tummyPain', 'Stomach Pain'], ['jointPain', 'Joint Pain'], ['aches', 'Muscle Pain']] },
+  { name: 'Cardiac', chips: [['palpitations', 'Racing Heartbeat'], ['faint', 'Fainting'], ['coldSweat', 'Sudden Sweating'], ['calf', 'One Swollen Leg']] },
+  { name: 'Respiratory', chips: [['breathless', 'Shortness of Breath'], ['wheeze', 'Wheezing'], ['runnyNose', 'Runny Nose'], ['severeBreath', 'Too Breathless to Speak']] },
+  { name: 'Digestive', chips: [['vomiting', 'Vomiting'], ['diarrhoea', 'Diarrhea'], ['bloating', 'Bloating'], ['heartburn', 'Heartburn'], ['noAppetite', 'Loss of Appetite']] },
+  { name: 'Neuro', chips: [['dizzySpin', 'Dizziness'], ['confused', 'Confusion'], ['tingling', 'Numb Fingers'], ['vision', 'Vision Problems'], ['weakSide', 'Weak on One Side']] },
+  { name: 'Skin', chips: [['rash', 'Rash'], ['jaundice', 'Yellow Skin'], ['pale', 'Pale Skin'], ['swelling', 'Swollen Lips or Tongue']] },
 ];
 
-const SymptomChips: React.FC<Props> = ({ symptomsText, onToggle }) => {
-  const lowerText = symptomsText.toLowerCase();
+const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: string }) => <button type="button" className={on ? 'symptom-chip-active' : 'symptom-chip-default'} aria-pressed={on} onClick={onClick}>{children}</button>;
 
+const SymptomChips: React.FC<Props> = ({ answers, onToggle }) => {
+  const [find, setFind] = useState('');
+  const words = find.toLowerCase().trim(), hit = words ? read(find).answers : {};
+  const shown = words ? SYMPTOM_IDS.filter((id) => id in hit || SYMPTOMS[id].label.toLowerCase().includes(words)) : [];
   return (
-    <div style={{ marginBottom: '16px' }}>
-      <style>
-        {`
-          .symptom-chip-default {
-            background: white;
-            border: 1.5px solid #F0D6DA;
-            color: #1A1A1A;
-            border-radius: 50px;
-            padding: 8px 16px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 14px;
-            box-shadow: 0 2px 8px rgba(232,90,90,0.08);
-            transition: all 0.2s ease;
-            --background: white;
-            --color: #1A1A1A;
-            margin: 0;
-            flex-shrink: 0;
-          }
-          .symptom-chip-default:hover {
-            border-color: #E85A5A;
-            transform: translateY(-1px);
-          }
-          .symptom-chip-active {
-            background: #E85A5A;
-            color: white;
-            border: 1.5px solid transparent;
-            box-shadow: 0 4px 12px rgba(232,90,90,0.3);
-            transform: translateY(-1px);
-            border-radius: 50px;
-            padding: 8px 16px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 14px;
-            transition: all 0.2s ease;
-            --background: transparent;
-            --color: white;
-            margin: 0;
-            flex-shrink: 0;
-          }
-        `}
-      </style>
-      {SYMPTOM_CATEGORIES.map(category => (
-        <div key={category.name} style={{ marginBottom: '12px' }}>
-          <div style={{ 
-            fontFamily: 'Plus Jakarta Sans', fontSize: '11px', fontWeight: 700, 
-            letterSpacing: '1.5px', color: 'rgba(26,26,26,0.5)', 
-            marginBottom: '8px', textTransform: 'uppercase',
-            borderLeft: '3px solid #E85A5A', paddingLeft: '8px'
-          }}>
-            {category.name}
-          </div>
-          <div style={{ display: 'flex', overflowX: 'auto', paddingBottom: '4px', gap: '8px', WebkitOverflowScrolling: 'touch', msOverflowStyle: 'none', scrollbarWidth: 'none' }}>
-            {category.chips.map(chip => {
-              const isActive = lowerText.includes(chip.toLowerCase());
-              return (
-                <IonChip 
-                  key={chip} 
-                  className={isActive ? 'symptom-chip-active' : 'symptom-chip-default'}
-                  onClick={() => onToggle(chip)}
-                >
-                  <IonLabel style={{ fontWeight: isActive ? 600 : 500 }}>{chip}</IonLabel>
-                </IonChip>
-              );
-            })}
-          </div>
+    <div className="symptom-groups">
+      {SYMPTOM_CATEGORIES.map((c) => (
+        <div key={c.name} role="group" aria-label={c.name}>
+          <div className="section-label">{c.name}</div>
+          <div className="chip-row">{c.chips.map(([id, label]) => <Chip key={id} on={answers[id] === true} onClick={() => onToggle(id)}>{label}</Chip>)}</div>
         </div>
       ))}
+      <div>
+        <label className="section-label" htmlFor="find">Find a symptom</label>
+        <input id="find" type="search" className="field-input" value={find} placeholder={`Search all ${SYMPTOM_IDS.length} symptoms`} onChange={(e) => setFind(e.target.value)} />
+        {words && <div className="chip-row found">{shown.length ? shown.map((id) => <Chip key={id} on={answers[id] === true} onClick={() => onToggle(id)}>{SYMPTOMS[id].label}</Chip>) : <p>No symptom matches “{find}”. Try another word.</p>}</div>}
+      </div>
     </div>
   );
 };

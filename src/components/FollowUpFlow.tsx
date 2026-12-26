@@ -1,67 +1,21 @@
-import React, { useState } from 'react';
-import { IonChip, IonLabel, IonSpinner } from '@ionic/react';
-import { analyzeSymptoms } from '../services/symptomEngine';
-import { AnalyzeRequest, AnalysisResult } from '../types';
+import React from 'react';
+import { SYMPTOMS, type Answers, type SymptomId } from '../engine/index.ts';
 
-interface Props {
-  questions: string[];
-  initialRequest: AnalyzeRequest;
-  onUpdateResult: (result: AnalysisResult) => void;
-  onError: (msg: string) => void;
-}
+interface Props { title: string; heading?: 'h1' | 'h2'; questions: SymptomId[]; answers: Answers; unsure: SymptomId[]; onAnswer: (id: SymptomId, value: boolean | undefined) => void; children?: React.ReactNode }
 
-const FollowUpFlow: React.FC<Props> = ({ questions, initialRequest, onUpdateResult, onError }) => {
-  const [loading, setLoading] = useState(false);
-  const [answered, setAnswered] = useState(false);
+const CHOICES = [[true, 'Yes'], [false, 'No'], [undefined, 'Not sure']] as const;
 
-  if (!questions || questions.length === 0) return null;
-
-  const handleAnswer = async (question: string, answer: string) => {
-    setLoading(true);
-    setAnswered(true);
-    try {
-      const followUpContext = `User was asked: "${question}". They replied: "${answer}".`;
-      const combinedSymptoms = `${initialRequest.symptoms}\n${followUpContext}`;
-      const result = await analyzeSymptoms(combinedSymptoms, initialRequest.profile);
-      onUpdateResult(result);
-    } catch (err: any) {
-      onError(err.message || 'Follow-up analysis failed.');
-      setAnswered(false);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (answered) {
-    return loading ? (
-      <div style={{ background: 'white', borderRadius: '16px', padding: '16px', margin: '16px 0', borderLeft: '5px solid #F59E0B', boxShadow: '0 4px 24px rgba(232,90,90,0.08)', display: 'flex', alignItems: 'center', gap: '12px' }}>
-        <IonSpinner name="crescent" color="primary" />
-        <span style={{ fontFamily: 'Plus Jakarta Sans', color: '#1A1A1A', fontWeight: 500 }}>Re-analyzing...</span>
-      </div>
-    ) : null;
-  }
-
-  return (
-    <div style={{ background: 'white', borderRadius: '16px', padding: '16px', marginTop: '24px', borderLeft: '5px solid #F59E0B', boxShadow: '0 4px 24px rgba(232,90,90,0.08)' }}>
-      <h3 style={{ fontSize: '1rem', fontWeight: 600, color: '#1A1A1A', margin: '0 0 16px 0', fontFamily: 'Plus Jakarta Sans' }}>Follow-up Questions</h3>
-      {questions.slice(0, 2).map((q, idx) => (
-        <div key={idx} style={{ marginBottom: idx === 0 ? '16px' : '0' }}>
-          <p style={{ marginBottom: '12px', fontSize: '16px', fontFamily: 'Cormorant Garamond', fontStyle: 'italic', color: '#1A1A1A', margin: '0 0 12px 0' }}>{q}</p>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <IonChip color="primary" outline onClick={() => handleAnswer(q, 'Yes')}>
-              <IonLabel>Yes</IonLabel>
-            </IonChip>
-            <IonChip color="medium" outline onClick={() => handleAnswer(q, 'No')}>
-              <IonLabel>No</IonLabel>
-            </IonChip>
-            <IonChip color="medium" outline onClick={() => handleAnswer(q, 'Not sure')}>
-              <IonLabel>Not sure</IonLabel>
-            </IonChip>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-};
+const FollowUpFlow: React.FC<Props> = ({ title, heading: Heading = 'h2', questions, answers, unsure, onAnswer, children }) => (
+  <section className="follow-up animate-in">
+    <Heading tabIndex={-1}>{title}</Heading>
+    {questions.map((id) => (
+      <fieldset key={id}>
+        <legend>{SYMPTOMS[id].ask}</legend>
+        <div>{CHOICES.map(([value, label]) => { const on = value === undefined ? unsure.includes(id) : answers[id] === value; return <button key={label} type="button" className={`answer-chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onAnswer(id, value)}>{label}</button>; })}</div>
+      </fieldset>
+    ))}
+    {children}
+  </section>
+);
 
 export default FollowUpFlow;

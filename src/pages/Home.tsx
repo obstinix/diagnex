@@ -1,327 +1,104 @@
-import React, { useState } from 'react';
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonTextarea, IonButton, IonRange, IonButtons, IonIcon, useIonLoading, useIonToast, IonSegment, IonSegmentButton, IonLabel, IonSpinner, useIonRouter } from '@ionic/react';
-import { settingsOutline, heart } from 'ionicons/icons';
+import React, { useEffect, useRef, useState } from 'react';
+import { IonPage, IonContent, IonButton, IonRange, IonButtons, IonIcon, IonSegment, IonSegmentButton, IonLabel, useIonRouter } from '@ionic/react';
+import { settingsOutline, heart, alertCircleOutline } from 'ionicons/icons';
+import FollowUpFlow from '../components/FollowUpFlow';
 import SymptomChips from '../components/SymptomChips';
-import { analyzeSymptoms } from '../services/symptomEngine';
-import { useHistory } from 'react-router';
-import { getProfile } from '../services/storage';
-import { AnalyzeRequest } from '../types';
+import TopBar from '../components/TopBar';
 import VitalsCard from '../components/VitalsCard';
+import type { Severity } from '../adapter';
+import { questions, SYMPTOM_IDS, SYMPTOMS, type SymptomId } from '../engine/index.ts';
+import { known, useSession } from '../session';
+import { store, type Profile } from '../store';
+
+const DURATION = [['1', 'Today or yesterday'], ['3', '2 to 3 days'], ['6', '4 to 7 days'], ['14', '1 to 3 weeks'], ['60', 'Longer']] as const;
+const VITALS = [['pulse', 'Heart Rate (BPM)', 'e.g. 72'], ['temperature', 'Temp (°F or °C)', 'e.g. 98.6'], ['oxygen', 'SpO₂ (%)', 'e.g. 98']] as const;
 
 const Home: React.FC = () => {
-  const [symptoms, setSymptoms] = useState('');
-  const [painLevel, setPainLevel] = useState<number>(1);
-  const [severityScale, setSeverityScale] = useState('mild');
-  const [bodyTemp, setBodyTemp] = useState<string>('');
-  const [bpm,      setBpm]      = useState<string>('');
-  const [spo2,     setSpo2]     = useState<string>('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [present] = useIonToast();
-  const router = useIonRouter();
+  const { draft, change, mark, answer, profile, setProfile, now, finish } = useSession();
+  const router = useIonRouter(), box = useRef<HTMLDivElement>(null), form = useRef<HTMLFormElement>(null);
+  const [error, setError] = useState(''), [asked, setAsked] = useState<SymptomId[]>();
+  const { answers, heard, inputs } = now, view = now.outcome.ok ? now.outcome.view : undefined;
+  const yes = SYMPTOM_IDS.filter((id) => answers[id] === true), no = SYMPTOM_IDS.filter((id) => answers[id] === false);
+  const broken = Object.values(inputs).some((i) => i.error), about = (patch: Partial<Profile>) => { setProfile({ ...profile, ...patch }); setError(''); };
+  const toggle = (id: SymptomId) => { setError(''); mark(id, answers[id] === true ? (heard[id] ? false : undefined) : true); };
 
-  const handleChipToggle = (symptom: string) => {
-    setSymptoms(prev => {
-      const lowerPrev = prev.toLowerCase();
-      const lowerSymptom = symptom.toLowerCase();
-      if (lowerPrev.includes(lowerSymptom)) {
-        const regex = new RegExp(`\\b${symptom}\\b,?\\s*`, 'gi');
-        return prev.replace(regex, '').replace(/,\s*$/, '').trim();
-      } else {
-        return prev ? `${prev}, ${symptom}` : symptom;
-      }
-    });
-  };
+  const shown = useRef(false);
+  useEffect(() => { if (!asked && !shown.current) return; shown.current = true; box.current?.scrollIntoView({ block: 'start' }); box.current?.querySelector('h1')?.focus({ preventScroll: true }); }, [asked]);
+  const fail = (message: string, field?: string) => { setError(message); if (field) form.current?.querySelector<HTMLElement>(field)?.focus(); };
+  const show = () => { setAsked(undefined); shown.current = false; finish(); router.push('/results', 'forward', 'push'); };
 
-  const handleAnalyze = async () => {
-    if (!symptoms.trim()) {
-      present({ message: 'Please enter symptoms', duration: 2000, color: 'warning' });
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const profileRaw = localStorage.getItem('diagnex_profile');
-      const profile    = profileRaw ? JSON.parse(profileRaw) : {};
-
-      const profileWithInputs = {
-        ...profile,
-        painLevel,
-        severityScale,
-        bodyTemp: bodyTemp ? parseFloat(bodyTemp) : undefined,
-        bpm:      bpm      ? parseInt(bpm)        : undefined,
-        spo2:     spo2     ? parseInt(spo2)       : undefined,
-      };
-
-      const result = await analyzeSymptoms(symptoms.trim(), profileWithInputs);
-
-      if (!result) throw new Error('Engine returned null');
-
-      const resultWithMeta = {
-        ...result,
-        patientProfile: profile,
-        analyzedAt:     new Date().toISOString(),
-        symptomsText:   symptoms.trim(),
-      };
-
-      // Save result
-      localStorage.setItem('diagnex_last_result', JSON.stringify(resultWithMeta));
-
-      // Save request (BUG-1 fix)
-      const requestObject: AnalyzeRequest = {
-        symptoms:   symptoms.trim(),
-        age:        profile.age,
-        gender:     profile.gender,
-        medications: profile.medications,
-        allergies:  profile.allergies,
-        bodyTemp:   bodyTemp ? parseFloat(bodyTemp) : undefined,
-        bpm:        bpm      ? parseInt(bpm)        : undefined,
-        spo2:       spo2     ? parseInt(spo2)       : undefined,
-        profile:    profileWithInputs,
-      };
-      localStorage.setItem('diagnex_last_request', JSON.stringify(requestObject));
-
-      // Save history
-      const hist = JSON.parse(localStorage.getItem('diagnex_history') || '[]');
-      hist.unshift({
-        id:        Date.now().toString(),
-        timestamp: new Date().toISOString(),
-        symptoms:  symptoms.trim(),
-        result:    resultWithMeta,
-      });
-      localStorage.setItem('diagnex_history', JSON.stringify(hist.slice(0, 20)));
-
-      setIsLoading(false);
-      router.push('/results', 'forward', 'push');
-
-    } catch (err: any) {
-      setIsLoading(false);
-      present({
-        message: 'Analysis failed: ' + (err.message || 'Unknown error'),
-        duration: 3000,
-        color: 'danger'
-      });
-    }
+  const handleAnalyze = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!now.outcome.ok || view!.level === 'emergency') return show(); // Results explains an error, and danger never waits for a form.
+    if (!yes.length) return fail(draft.text.trim() ? 'No symptom was recognised. Try simpler words, such as "headache and sick", or tap a symptom above.' : 'Write what you feel, or tap at least one symptom.', '#feel');
+    if (!now.ageOk) return fail('Enter your age in years, as a number.', '#age');
+    if (broken) return fail('Please correct the marked readings.', '[aria-invalid=true]');
+    store.saveProfile(profile);
+    if (now.person.age < 12) return fail('Diagnex is made for people aged 12 and over. For a child, please ask a doctor, and call for an ambulance if the child is floppy, hard to wake, struggling to breathe, blue or grey, or has a rash that does not fade.', '#age');
+    const next = questions(known(now), now.person).filter((id) => !draft.unsure.includes(id));
+    if (next.length) setAsked(next); else show();
   };
 
   return (
     <IonPage>
-      <IonHeader className="ion-no-border">
-        <IonToolbar style={{ '--background': 'var(--accent-strong)', '--border-color': 'transparent' }}>
-          <IonTitle style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '8px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontFamily: 'var(--font-display)', fontWeight: 700, color: 'white', fontSize: '24px' }}>
-              Diagnex <IonIcon icon={heart} style={{ color: '#FADADD', fontSize: '20px', animation: 'criticalPulse 2s infinite' }} />
+      <TopBar name="Check symptoms" warn
+        title={<div className="brand"><div>Diagnex <IonIcon icon={heart} className="beat" aria-hidden="true" /></div><small>Private Symptom Checker</small></div>}
+        end={<IonButtons slot="end"><IonButton routerLink="/profile" aria-label="Your profile"><IonIcon slot="icon-only" icon={settingsOutline} aria-hidden="true" /></IonButton></IonButtons>} />
+      <IonContent className="home-content">
+        <div className="home-glow" />
+        <div className="wide" ref={box}>
+          {asked ? (
+            <div className="narrow">
+              <FollowUpFlow heading="h1" title="A few questions first" questions={asked} answers={draft.answers} unsure={draft.unsure} onAnswer={answer}>
+                <div className="follow-actions"><button type="button" className="outline-pill" onClick={() => setAsked(undefined)}>Back</button><button type="button" className="analyze-button" onClick={show}>See My Results</button></div>
+              </FollowUpFlow>
             </div>
-            <div style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '12px', fontWeight: 400, opacity: 0.75, letterSpacing: '0.5px', color: 'white', marginTop: '2px' }}>
-              AI Health Assistant
-            </div>
-          </IonTitle>
-          <IonButtons slot="end">
-            <IonButton routerLink="/profile" style={{ color: 'white' }}>
-              <IonIcon slot="icon-only" icon={settingsOutline} />
-            </IonButton>
-          </IonButtons>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent fullscreen style={{ '--background': 'linear-gradient(160deg, #FFF5F7 0%, #FFF0F0 40%, #FFF5F0 100%)' }}>
-        <style>
-          {`
-            .custom-textarea {
-              background: white;
-              border: 2px solid #F0D6DA;
-              border-radius: 16px;
-              padding: 16px;
-              font-family: 'Plus Jakarta Sans', sans-serif;
-              font-size: 15px;
-              color: #1A1A1A;
-              transition: all 0.2s ease;
-              --padding-start: 0;
-              --padding-end: 0;
-              --padding-top: 0;
-              --padding-bottom: 0;
-              --background: transparent;
-            }
-            .custom-textarea.has-focus {
-              border-color: #E85A5A;
-              box-shadow: 0 0 0 3px rgba(232,90,90,0.1);
-            }
-            .custom-textarea::part(native) {
-              color: #1A1A1A;
-            }
-            .custom-textarea::part(native)::placeholder {
-              color: #6B6B6B;
-            }
-            
-            .analyze-button {
-              --background: linear-gradient(135deg, #E85A5A 0%, #FF6B6B 100%);
-              --color: white;
-              --border-radius: 50px;
-              height: 54px;
-              font-family: 'Plus Jakarta Sans', sans-serif;
-              font-size: 16px;
-              font-weight: 600;
-              --box-shadow: 0 8px 28px rgba(232,90,90,0.35);
-              transition: all 0.2s ease;
-              width: 100%;
-              margin: 0;
-            }
-            .analyze-button:hover {
-              transform: translateY(-2px);
-              --box-shadow: 0 12px 32px rgba(232,90,90,0.45);
-            }
-            .symptom-card {
-              background: rgba(255,255,255,0.85);
-              backdrop-filter: blur(20px);
-              border: 1px solid #F0D6DA;
-              border-radius: 24px;
-              padding: 24px;
-              box-shadow: var(--card-shadow);
-              margin: 0;
-              position: relative;
-              z-index: 1;
-            }
-          `}
-        </style>
-
-        <div style={{ position: 'absolute', top: '-10%', right: '-10%', width: '300px', height: '300px', background: 'radial-gradient(circle, #FADADD 0%, transparent 70%)', opacity: 0.5, pointerEvents: 'none', zIndex: 0 }}></div>
-
-        <div className="ion-padding" style={{ position: 'relative', zIndex: 1 }}>
-          <IonCard className="animate-in symptom-card">
-            <IonCardContent style={{ padding: 0 }}>
-              <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '28px', color: '#1A1A1A', margin: '0 0 24px 0' }}>
-                What's bothering you?
-                <div style={{ borderBottom: '3px solid #E85A5A', width: '60px', marginTop: '4px' }}></div>
-              </h2>
-              
-              <SymptomChips symptomsText={symptoms} onToggle={handleChipToggle} />
-              
-              <IonTextarea
-                className="custom-textarea"
-                value={symptoms}
-                onIonInput={e => setSymptoms(e.detail.value!)}
-                placeholder="Describe your symptoms in detail..."
-                autoGrow
-                maxlength={500}
-                counter={true}
-                style={{ marginBottom: '16px' }}
-              />
-
-              <div style={{ marginBottom: '16px' }}>
-                <IonLabel style={{ fontWeight: 500, fontFamily: 'Plus Jakarta Sans', color: '#1A1A1A' }}>Pain Level (1-10)</IonLabel>
-                <IonRange min={1} max={10} snaps={true} ticks={true} pin={true} value={painLevel} onIonChange={e => setPainLevel(e.detail.value as number)} />
-              </div>
-
-              <div style={{ marginBottom: '24px' }}>
-                <IonSegment value={severityScale} onIonChange={e => setSeverityScale(e.detail.value as string)} color="primary">
-                  <IonSegmentButton value="mild"><IonLabel>Mild</IonLabel></IonSegmentButton>
-                  <IonSegmentButton value="moderate"><IonLabel>Moderate</IonLabel></IonSegmentButton>
-                  <IonSegmentButton value="severe"><IonLabel>Severe</IonLabel></IonSegmentButton>
-                </IonSegment>
-              </div>
-
-              {/* VITALS INPUTS */}
-              <div style={{ marginBottom: '20px' }}>
-                <div style={{
-                  fontFamily: 'Plus Jakarta Sans', fontSize: '11px', fontWeight: 700,
-                  letterSpacing: '1.5px', color: 'rgba(26,26,26,0.45)',
-                  textTransform: 'uppercase', marginBottom: '12px',
-                  borderLeft: '3px solid #E85A5A', paddingLeft: '8px',
-                }}>
-                  Biometrics (optional)
+          ) : (
+            <form className="animate-in symptom-card" noValidate onSubmit={handleAnalyze} ref={form}>
+              <h1 className="underlined" tabIndex={-1}>What’s bothering you?</h1>
+              <div className="home-columns">
+                <div>
+                  <SymptomChips answers={answers} onToggle={toggle} />
                 </div>
-
-                <div style={{ display: 'flex', gap: '12px' }}>
-                  {/* BPM */}
-                  <div style={{ flex: 1 }}>
-                    <label style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
-                      Heart Rate (BPM)
-                    </label>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      placeholder="e.g. 72"
-                      min={20} max={300}
-                      value={bpm}
-                      onChange={e => setBpm(e.target.value)}
-                      style={{
-                        width: '100%', padding: '10px 12px', borderRadius: '12px',
-                        border: '1.5px solid #F0D6DA', fontFamily: 'JetBrains Mono, monospace',
-                        fontSize: '14px', color: '#1A1A1A', background: 'white',
-                        outline: 'none', boxSizing: 'border-box',
-                      }}
-                      onFocus={e => (e.target.style.borderColor = '#E85A5A')}
-                      onBlur={e  => (e.target.style.borderColor = '#F0D6DA')}
-                    />
+                <div>
+                  <div className="custom-textarea">
+                    <label className="sr-only" htmlFor="feel">Describe your symptoms</label>
+                    <textarea id="feel" rows={2} maxLength={2000} value={draft.text} placeholder="Describe your symptoms in detail…" onChange={(e) => { change({ text: e.target.value }); setError(''); }} />
+                    <div aria-hidden="true">{draft.text.length} / 2000</div>
+                  </div>
+                  <div className="heard" aria-live="polite">
+                    {yes.length > 0 && <><h2>You have</h2><ul>{yes.map((id) => <li key={id}><button type="button" className="heard-yes" aria-label={`${SYMPTOMS[id].label}, remove`} onClick={() => mark(id, heard[id] === undefined ? undefined : false)}>{SYMPTOMS[id].label}<span aria-hidden="true">×</span></button></li>)}</ul></>}
+                    {no.length > 0 && <><h2>You do not have</h2><ul>{no.map((id) => <li key={id}><button type="button" className="heard-no" aria-label={`${SYMPTOMS[id].label}, change to yes`} onClick={() => mark(id, true)}>{SYMPTOMS[id].label}</button></li>)}</ul></>}
+                    {!now.understood && draft.text.trim().length > 12 && <p>Nothing recognised yet. Diagnex reads English and knows everyday words such as “tummy ache” or “can’t sleep”.</p>}
+                  </div>
+                  <div className="section-label about">About you</div>
+                  <div className="fields person">
+                    <label>Age<input id="age" className="field-input mono" inputMode="numeric" maxLength={3} placeholder="e.g. 34" value={profile.age} aria-invalid={!!error && !now.ageOk} onChange={(e) => about({ age: e.target.value })} /></label>
+                    <label>Sex at birth<select className="field-input" value={profile.sex} onChange={(e) => about({ sex: e.target.value as Profile['sex'] })}><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option></select></label>
+                    <label>Since when<select className="field-input" value={draft.days} onChange={(e) => change({ days: e.target.value })}><option value="">Not sure</option>{DURATION.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
                   </div>
 
-                  {/* TEMPERATURE */}
-                  <div style={{ flex: 1 }}>
-                    <label style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
-                      Temperature (°F)
-                    </label>
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      placeholder="e.g. 98.6"
-                      min={90} max={110} step={0.1}
-                      value={bodyTemp}
-                      onChange={e => setBodyTemp(e.target.value)}
-                      style={{
-                        width: '100%', padding: '10px 12px', borderRadius: '12px',
-                        border: '1.5px solid #F0D6DA', fontFamily: 'JetBrains Mono, monospace',
-                        fontSize: '14px', color: '#1A1A1A', background: 'white',
-                        outline: 'none', boxSizing: 'border-box',
-                      }}
-                      onFocus={e => (e.target.style.borderColor = '#E85A5A')}
-                      onBlur={e  => (e.target.style.borderColor = '#F0D6DA')}
-                    />
-                  </div>
+                  <div className="pain"><span id="pain">Pain Level (1–10)</span><b aria-hidden="true">{draft.pain}</b></div>
+                  <IonRange aria-label="Pain level, 1 to 10" min={1} max={10} snaps ticks pin value={draft.pain} onIonInput={(e) => change({ pain: e.detail.value as number })} />
 
-                  {/* SpO2 */}
-                  <div style={{ flex: 1 }}>
-                    <label style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '12px', color: 'var(--text-secondary)', display: 'block', marginBottom: '4px' }}>
-                      SpO₂ (%)
-                    </label>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      placeholder="e.g. 98"
-                      min={70} max={100}
-                      value={spo2}
-                      onChange={e => setSpo2(e.target.value)}
-                      style={{
-                        width: '100%', padding: '10px 12px', borderRadius: '12px',
-                        border: '1.5px solid #F0D6DA', fontFamily: 'JetBrains Mono, monospace',
-                        fontSize: '14px', color: '#1A1A1A', background: 'white',
-                        outline: 'none', boxSizing: 'border-box',
-                      }}
-                      onFocus={e => (e.target.style.borderColor = '#E85A5A')}
-                      onBlur={e  => (e.target.style.borderColor = '#F0D6DA')}
-                    />
+                  <IonSegment aria-label="How bad is it?" value={draft.severity} onIonChange={(e) => change({ severity: e.detail.value as Severity })}>
+                    {(['mild', 'moderate', 'severe'] as const).map((s) => <IonSegmentButton key={s} value={s}><IonLabel>{s}</IonLabel></IonSegmentButton>)}
+                  </IonSegment>
+
+                  <div className="section-label">Biometrics (optional)</div>
+                  <div className="fields">
+                    {VITALS.map(([k, label, hint]) => <label key={k}>{label}<input className="field-input mono" inputMode="decimal" placeholder={hint} value={draft[k]} aria-invalid={!!inputs[k].error} aria-describedby={inputs[k].error ? `${k}-error` : undefined} onChange={(e) => { change({ [k]: e.target.value }); setError(''); }} /></label>)}
                   </div>
+                  {VITALS.map(([k]) => (inputs[k].error ?? inputs[k].note) && <p key={k} id={`${k}-error`} className={inputs[k].error ? 'field-error' : 'field-note'}>{inputs[k].error ?? inputs[k].note}</p>)}
+                  {Object.keys(now.readings).length > 0 && <VitalsCard readings={now.readings} typedTemperature={draft.temperature} />}
+
+                  {error && <p className="field-error box" role="alert"><IonIcon icon={alertCircleOutline} aria-hidden="true" />{error}</p>}
+                  <button className="analyze-button">Analyze Symptoms</button>
                 </div>
-
-                {/* live preview — only show if any value is entered */}
-                {(bpm || bodyTemp || spo2) && (
-                  <div style={{ marginTop: '12px' }}>
-                    <VitalsCard
-                      bpm={bpm      ? parseInt(bpm)        : undefined}
-                      temp={bodyTemp ? parseFloat(bodyTemp) : undefined}
-                      spo2={spo2     ? parseInt(spo2)       : undefined}
-                    />
-                  </div>
-                )}
               </div>
-
-              <IonButton className="analyze-button" expand="block" disabled={isLoading} onClick={handleAnalyze}>
-                {isLoading ? <IonSpinner name="crescent" color="light" /> : 'Analyze Symptoms'}
-              </IonButton>
-            </IonCardContent>
-          </IonCard>
-          
-          <div className="ion-text-center" style={{ marginTop: '24px', opacity: 0.6 }}>
-            <IonLabel style={{ fontSize: '0.8rem', fontFamily: 'Plus Jakarta Sans', color: '#1A1A1A' }}>Diagnex is not a substitute for professional medical advice.</IonLabel>
-          </div>
+            </form>
+          )}
+          <p className="not-doctor">Diagnex is not a substitute for professional medical advice.</p>
         </div>
       </IonContent>
     </IonPage>

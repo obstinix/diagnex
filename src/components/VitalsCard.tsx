@@ -1,84 +1,35 @@
 import React from 'react';
-import { IonGrid, IonRow, IonCol, IonIcon, IonText } from '@ionic/react';
+import { IonIcon } from '@ionic/react';
 import { heartOutline, waterOutline, thermometerOutline } from 'ionicons/icons';
+import { LOOK, rate } from '../adapter';
+import type { Readings } from '../engine/index.ts';
 
-interface VitalsCardProps {
-  bpm?:  number;   // beats per minute
-  spo2?: number;   // SpO₂ %
-  temp?: number;   // °F
-}
+const WORDS = { self: 'usual range', soon: 'slightly outside', today: 'needs advice', emergency: 'needs help now', unknown: '' };
+/** Shown in the unit it was typed in. */
+export const degrees = (celsius: number, typed: string) => { const t = Number(typed.trim().replace(',', '.')); return t >= 86 ? `${t}°F` : `${celsius}°C`; };
 
-const getRangeColor = (
-  value: number | undefined,
-  type: 'bpm' | 'spo2' | 'temp'
-): string => {
-  if (!value) return 'var(--text-secondary)';
-  if (type === 'bpm')  return value >= 100 || value <= 50 ? '#EF4444' : value >= 90 ? '#F59E0B' : '#10B981';
-  if (type === 'spo2') return value <= 92 ? '#EF4444' : value <= 95 ? '#F59E0B' : '#10B981';
-  if (type === 'temp') return value >= 103 ? '#EF4444' : value >= 100.4 ? '#F59E0B' : '#10B981';
-  return '#10B981';
-};
-
-const VitalsCard: React.FC<VitalsCardProps> = ({ bpm, spo2, temp }) => {
+const VitalsCard: React.FC<{ readings: Readings; typedTemperature: string }> = ({ readings: r, typedTemperature }) => {
   const vitals = [
-    {
-      icon: heartOutline,
-      value: bpm   ? `${bpm}`       : '—',
-      unit:  'BPM',
-      color: getRangeColor(bpm,  'bpm'),
-    },
-    {
-      icon: waterOutline,
-      value: spo2  ? `${spo2}%`     : '—',
-      unit:  'SpO₂',
-      color: getRangeColor(spo2, 'spo2'),
-    },
-    {
-      icon: thermometerOutline,
-      value: temp  ? `${temp}°F`    : '—',
-      unit:  'Temp',
-      color: getRangeColor(temp, 'temp'),
-    },
-  ];
-
+    { kind: 'pulse', icon: heartOutline, value: r.pulse, show: `${r.pulse}`, unit: 'BPM' },
+    { kind: 'oxygen', icon: waterOutline, value: r.oxygen, show: `${r.oxygen}%`, unit: 'SpO₂' },
+    { kind: 'temperature', icon: thermometerOutline, value: r.temperature, show: r.temperature === undefined ? '' : degrees(r.temperature, typedTemperature), unit: 'Temp' },
+  ] as const;
   return (
-    <div style={{
-      background: 'white',
-      borderRadius: '16px',
-      padding: '16px',
-      marginBottom: '16px',
-      border: '1px solid var(--border-color)',
-      boxShadow: '0 4px 24px rgba(232,90,90,0.05)',
-    }}>
-      <div style={{
-        fontFamily: 'Plus Jakarta Sans', fontSize: '11px', fontWeight: 700,
-        letterSpacing: '1.5px', color: 'rgba(26,26,26,0.45)',
-        textTransform: 'uppercase', marginBottom: '12px',
-      }}>
-        Biometric Readings
+    <section className="card vitals" aria-label="Biometric readings">
+      <div className="section-label plain">Biometric Readings</div>
+      <div className="vitals-row">
+        {vitals.map((v) => {
+          const level = v.value === undefined ? 'unknown' : rate(v.kind, v.value);
+          return (
+            <div key={v.unit}>
+              <IonIcon icon={v.icon} aria-hidden="true" style={{ color: LOOK[level].color, fontSize: '22px' }} />
+              <div className={`vital-value ${level}`}>{v.value === undefined ? '—' : v.show}</div>
+              <div className="vital-unit">{v.unit}{WORDS[level] && <span>{WORDS[level]}</span>}</div>
+            </div>
+          );
+        })}
       </div>
-      <IonGrid className="ion-no-padding">
-        <IonRow>
-          {vitals.map(v => (
-            <IonCol key={v.unit} className="ion-text-center">
-              <IonIcon icon={v.icon} style={{ color: v.color, fontSize: '22px' }} />
-              <div style={{
-                fontFamily: 'JetBrains Mono, monospace',
-                fontSize: '1.15rem',
-                fontWeight: 600,
-                marginTop: '4px',
-                color: v.color,
-              }}>
-                {v.value}
-              </div>
-              <IonText style={{ fontSize: '0.78rem', fontFamily: 'DM Sans', color: 'var(--text-secondary)' }}>
-                {v.unit}
-              </IonText>
-            </IonCol>
-          ))}
-        </IonRow>
-      </IonGrid>
-    </div>
+    </section>
   );
 };
 
