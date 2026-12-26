@@ -3,7 +3,7 @@ import { SYMPTOMS, type SymptomId } from './engine/index.ts';
 import type { Case } from './session';
 
 const names = (ids: SymptomId[]) => ids.map((id) => SYMPTOMS[id].label.toLowerCase()).join(', ');
-const LASTED: Record<string, string> = { 1: 'up to 2 days', 3: '2 to 3 days', 6: '4 to 7 days', 14: '1 to 3 weeks', 60: 'more than 3 weeks' };
+export const LASTED: Record<string, string> = { 1: 'up to 2 days', 3: '2 to 3 days', 6: '4 to 7 days', 14: '1 to 3 weeks', 60: 'more than 3 weeks' };
 
 /** The plain text for a doctor, used by copy, share and saved checks. */
 export function summarise({ outcome, answers, readings, profile, person, ageOk, draft }: Case, at: Date): string {
