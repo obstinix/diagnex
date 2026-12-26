@@ -15,7 +15,7 @@ h1:focus, h2:focus { outline: 0; }
 .brand { padding: 8px 0; }
 .brand > div { display: flex; align-items: center; gap: 8px; }
 .brand small { display: block; margin-top: 2px; color: #3A0B0E; font: 600 12px/1.3 var(--font-body); letter-spacing: .5px; }
-.beat { color: #FADADD; font-size: 20px; animation: heartBeat 2s ease-in-out infinite; }
+.beat { transform-origin: 50% 60%; animation: heartBeat 2s ease-in-out infinite; }
 @keyframes heartBeat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.22); } 20% { transform: scale(1.02); } 28% { transform: scale(1.14); } }
 
 /* Danger warning: no animation, so nothing can delay it */

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { IonPage, IonContent, IonButton, IonRange, IonButtons, IonIcon, IonSegment, IonSegmentButton, IonLabel, useIonRouter } from '@ionic/react';
-import { settingsOutline, heart, alertCircleOutline } from 'ionicons/icons';
+import { settingsOutline, alertCircleOutline } from 'ionicons/icons';
 import FollowUpFlow from '../components/FollowUpFlow';
+import Logo from '../components/Logo';
 import SymptomChips from '../components/SymptomChips';
 import TopBar from '../components/TopBar';
 import VitalsCard from '../components/VitalsCard';
@@ -42,7 +43,7 @@ const Home: React.FC = () => {
   return (
     <IonPage>
       <TopBar name="Check symptoms" warn
-        title={<div className="brand"><div>Diagnex <IonIcon icon={heart} className="beat" aria-hidden="true" /></div><small>Private Symptom Checker</small></div>}
+        title={<div className="brand"><div><Logo className="beat" size={28} small="#FADADD" large="#fff" />Diagnex</div><small>Private Symptom Checker</small></div>}
         end={<IonButtons slot="end"><IonButton routerLink="/profile" aria-label="Your profile"><IonIcon slot="icon-only" icon={settingsOutline} aria-hidden="true" /></IonButton></IonButtons>} />
       <IonContent className="home-content">
         <div className="home-glow" />

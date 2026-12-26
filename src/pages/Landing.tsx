@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { IonPage, IonContent, IonIcon, IonRouterLink, useIonRouter, useIonViewWillEnter } from '@ionic/react';
 import { arrowForwardOutline, arrowDownOutline } from 'ionicons/icons';
 import { CONDITIONS, RULES, SYMPTOM_IDS } from '../engine/index.ts';
+import Logo from '../components/Logo';
 import '../theme/landing.css';
 
 const NAMES = CONDITIONS.map((c) => c.name);
@@ -168,7 +169,7 @@ const Landing: React.FC = () => {
 
         {/* FOOTER */}
         <div style={{ background: '#1A1A1A', color: 'white', padding: '60px 24px', textAlign: 'center' }}>
-          <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 700, marginBottom: '16px' }}>Diagnex</div>
+          <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 700, marginBottom: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}><Logo size={36} small="#FADADD" large="#FF8A80" />Diagnex</div>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#A0A0A0', maxWidth: '400px', margin: '0 auto 8px auto' }}>Not a substitute for professional medical advice. In an emergency, call your local emergency number.</p>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#A0A0A0' }}>Made with ❤️ for better health awareness</p>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px' }}><IonRouterLink routerLink="/about" style={{ color: '#FADADD', textDecoration: 'underline' }}>How it works, limits and sources</IonRouterLink></p>
