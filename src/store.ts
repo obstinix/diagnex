@@ -2,7 +2,7 @@ import type { Answers, Level, Readings, SymptomId } from './engine/index.ts';
 import type { Severity } from './adapter.ts';
 
 export interface Profile { name: string; age: string; sex: '' | 'female' | 'male'; country: string; bloodType: string; conditions: string; medicines: string; allergies: string; contact: string }
-export interface Saved { id: string; at: string; level: Level; symptoms: string[]; matches: string[]; summary: string; readings?: Readings; answers?: Answers }
+export interface Saved { id: string; at: string; level: Level; symptoms: string[]; matches: string[]; summary: string; readings?: Readings; draft?: Draft; person?: { age: string; sex: Profile['sex'] } }
 export interface Draft { answers: Answers; unsure: SymptomId[]; text: string; days: string; temperature: string; pulse: string; oxygen: string; pain: number; severity: Severity }
 
 function get<T>(key: string, fallback: T, ok: (v: unknown) => boolean): T {
@@ -43,7 +43,19 @@ export function fromOldCheck(v: unknown): Saved | undefined {
   return { id: text(v.id) || when.toISOString(), at: when.toISOString(), level, symptoms: symptoms.split(',').map((s) => s.trim()).filter(Boolean), matches, summary: ['Check from an earlier version of Diagnex (not a diagnosis)', when.toLocaleString(), '', symptoms && `In their own words: ${symptoms}`, `Advice shown then: ${text(r.severityLabel)}`].filter(Boolean).join('\n') };
 }
 
-const valid = (h: unknown): h is Saved => object(h) && typeof h.summary === 'string' && typeof h.at === 'string' && Array.isArray(h.symptoms) && Array.isArray(h.matches);
+/** Checks saved by version 2 hold their readings only inside the text. */
+export function readingsOf(h: Saved): Readings {
+  if (h.readings) return h.readings;
+  const n = (find: RegExp) => { const v = Number(h.summary.match(find)?.[1]); return Number.isFinite(v) ? v : undefined; };
+  const temperature = n(/^Temperature: ([\d.]+)/m), pulse = n(/^Pulse: (\d+)/m), oxygen = n(/^Oxygen: (\d+)/m);
+  return { ...(temperature === undefined ? {} : { temperature }), ...(pulse === undefined ? {} : { pulse }), ...(oxygen === undefined ? {} : { oxygen }) };
+}
+export function ago(iso: string, now = Date.now()): string {
+  const s = Math.max(0, (now - new Date(iso).getTime()) / 1000), say = (n: number, w: string) => `${Math.floor(n)} ${w}${Math.floor(n) === 1 ? '' : 's'} ago`;
+  return s < 60 ? 'Just now' : s < 3600 ? say(s / 60, 'min') : s < 86400 ? say(s / 3600, 'hour') : s < 172800 ? 'Yesterday' : say(s / 86400, 'day');
+}
+
+const valid = (h: unknown): h is Saved => object(h) && typeof h.summary === 'string' && typeof h.at === 'string' && typeof h.level === 'string' && !Number.isNaN(Date.parse(h.at)) && Array.isArray(h.symptoms) && Array.isArray(h.matches);
 export const store = {
   profile: (): Profile => {
     const p = { ...EMPTY, ...fromOldProfile(get('diagnex_profile', {}, object)), ...get<Partial<Profile>>('diagnex.profile', {}, object) };
