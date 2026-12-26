@@ -1,35 +1,28 @@
 import React, { useEffect, useState } from 'react';
+import { LOOK, type Fit } from '../adapter';
+import { SYMPTOMS, type SymptomId } from '../engine/index.ts';
 
-interface Props {
-  name: string;
-  likelihood: number;
-  description: string;
-  severityColor: string;
-}
+const names = (ids: SymptomId[]) => ids.map((id) => SYMPTOMS[id].label.toLowerCase()).join(', ');
 
-const ConditionCard: React.FC<Props> = ({ name, likelihood, description }) => {
+const ConditionCard: React.FC<{ fit: Fit }> = ({ fit }) => {
   const [width, setWidth] = useState(0);
-
   useEffect(() => {
-    const timer = setTimeout(() => setWidth(likelihood), 100);
+    const timer = setTimeout(() => setWidth(fit.length * 100), 100);
     return () => clearTimeout(timer);
-  }, [likelihood]);
-
-  let barColor = '#1B3A6B'; // low
-  if (likelihood > 60) barColor = '#EF4444'; // high
-  else if (likelihood > 30) barColor = '#F59E0B'; // med
-
+  }, [fit.length]);
+  const { condition, present, missing, denied } = fit.match;
   return (
-    <div style={{ background: 'white', borderRadius: '16px', padding: '16px', marginBottom: '16px', boxShadow: '0 4px 24px rgba(232, 90, 90, 0.08)', border: '1px solid #F0D6DA' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-        <h3 style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '16px', fontWeight: 700, color: '#1A1A1A', margin: 0 }}>{name}</h3>
-        <span style={{ fontFamily: 'JetBrains Mono', fontSize: '14px', fontWeight: 700, color: '#1A1A1A' }}>{likelihood}%</span>
-      </div>
-      <div style={{ background: '#F0D6DA', height: '6px', borderRadius: '3px', width: '100%', marginBottom: '12px', overflow: 'hidden' }}>
-        <div style={{ background: barColor, height: '100%', width: `${width}%`, transition: 'width 0.6s ease' }}></div>
-      </div>
-      <p style={{ margin: 0, fontFamily: 'Plus Jakarta Sans', fontSize: '13px', color: '#6B6B6B', lineHeight: '1.4' }}>{description}</p>
-    </div>
+    <li className="card condition">
+      <div className="condition-head"><h3>{condition.name}</h3><span>{fit.words}</span></div>
+      <div className="condition-track" aria-hidden="true"><div style={{ background: LOOK[condition.care].color, width: `${width}%` }} /></div>
+      <p>{condition.about}</p>
+      <dl>
+        <div><dt>You have</dt><dd>{names(present)} ({fit.have} of {fit.of} typical signs)</dd></div>
+        {missing.length > 0 && <div><dt>Also typical</dt><dd>{names(missing)}</dd></div>}
+        {denied.length > 0 && <div><dt>You said no to</dt><dd>{names(denied)}</dd></div>}
+      </dl>
+      <a href={condition.nhs} target="_blank" rel="noreferrer">{condition.name} on nhs.uk</a>
+    </li>
   );
 };
 

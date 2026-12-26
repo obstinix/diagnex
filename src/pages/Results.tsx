@@ -1,275 +1,113 @@
-import React, { useState } from 'react';
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonFab, IonFabButton, IonFabList, IonIcon, useIonToast, IonButton, IonBackButton, IonButtons, useIonViewWillEnter } from '@ionic/react';
-import { shareSocial, copyOutline, bookmarkOutline, addOutline, checkmarkCircle } from 'ionicons/icons';
-import { useLocation, useHistory } from 'react-router';
-import { AnalysisResult, AnalyzeRequest } from '../types';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { IonPage, IonContent, IonFab, IonFabButton, IonFabList, IonIcon, useIonToast, IonBackButton, IonButtons, IonButton, IonRouterLink, useIonRouter, useIonViewDidEnter } from '@ionic/react';
+import { shareSocial, copyOutline, bookmarkOutline, addOutline, checkmarkCircle, downloadOutline } from 'ionicons/icons';
+import { advice, LOOK } from '../adapter';
 import ConditionCard from '../components/ConditionCard';
 import FollowUpFlow from '../components/FollowUpFlow';
-import { saveAnalysis } from '../services/storage';
-import DownloadReportButton from '../components/DownloadReportButton';
+import TopBar from '../components/TopBar';
 import VitalsCard from '../components/VitalsCard';
-import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, RadialLinearScale, PointElement, LineElement, Filler } from 'chart.js';
-import { Bar, Doughnut, Radar } from 'react-chartjs-2';
+import { questions, SYMPTOMS } from '../engine/index.ts';
+import { known, useSession, work } from '../session';
+import { COUNTRIES, store } from '../store';
+import { summarise } from '../summary';
 
-ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement, RadialLinearScale, PointElement, LineElement, Filler);
+const Charts = lazy(() => import('../components/Charts'));
 
 const Results: React.FC = () => {
-  const history = useHistory();
-  const [presentToast] = useIonToast();
-  
-  const [result, setResult] = useState<AnalysisResult | null>(null);
-  const [request, setRequest] = useState<AnalyzeRequest | null>(null);
-  const [hasResult, setHasResult] = useState(false);
+  const { finished, answer, restart } = useSession(), router = useIonRouter(), [presentToast] = useIonToast();
+  const heading = useRef<HTMLHeadingElement>(null), content = useRef<HTMLIonContentElement>(null);
+  const [savedAt, setSavedAt] = useState<Date>();
+  const done = useMemo(() => finished && work(finished.draft, finished.profile), [finished]);
+  useIonViewDidEnter(() => { void content.current?.scrollToTop(0); heading.current?.focus({ preventScroll: true }); });
+  // Charts wait for the banner to be painted. The advice is never held up by them.
+  const [charts, setCharts] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setCharts(true), 50); return () => clearTimeout(t); }, []);
 
-  useIonViewWillEnter(() => {
-    console.log('Results: loading from localStorage...');
-    const raw = localStorage.getItem('diagnex_last_result');
-    console.log('Results: raw data:', raw);
-    
-    if (!raw) {
-      setHasResult(false);
-      return;
-    }
-    
-    try {
-      const parsed = JSON.parse(raw);
-      console.log('Results: parsed:', parsed);
-      setResult(parsed);
-      const reqRaw = localStorage.getItem('diagnex_last_request');
-      if (reqRaw) setRequest(JSON.parse(reqRaw));
-      setHasResult(true);
-    } catch(e) {
-      console.error('Results: parse error:', e);
-      setHasResult(false);
-    }
-  });
+  const bar = (title: string) => <TopBar name="Results" title={title} start={<IonButtons slot="start"><IonBackButton defaultHref="/home" /></IonButtons>} />;
+  if (!finished || !done) return (
+    <IonPage>{bar('Results')}
+      <IonContent className="plain-content"><div className="wide empty"><h1 ref={heading} tabIndex={-1}>No analysis yet</h1><p>Start a symptom check to see results here. Your last check is not kept unless you save it.</p><IonButton className="big-pill" expand="block" routerLink="/home">Analyze Symptoms</IonButton></div></IonContent>
+    </IonPage>
+  );
 
-  if (!hasResult || !result || !request) {
-    return (
-      <IonPage>
-        <IonHeader className="ion-no-border">
-          <IonToolbar style={{ '--background': 'var(--accent-strong)' }}>
-            <IonTitle style={{ fontFamily: 'var(--font-display)', fontWeight: 700, color: 'white' }}>Results</IonTitle>
-          </IonToolbar>
-        </IonHeader>
-        <IonContent className="ion-padding" style={{ '--background': 'var(--bg-primary)' }}>
-          <p style={{ fontFamily: 'Plus Jakarta Sans', textAlign: 'center', marginTop: '40px', color: 'var(--text-secondary)' }}>No analysis found. Please start a new symptom check.</p>
-          <IonButton expand="block" routerLink="/home" style={{ '--background': 'var(--accent-strong)' }}>← Analyze Symptoms</IonButton>
-        </IonContent>
-      </IonPage>
-    );
-  }
+  const country = COUNTRIES[finished.profile.country]!;
+  if (!done.outcome.ok) return (
+    <IonPage>{bar('Analysis')}
+      <IonContent className="plain-content"><div className="wide"><section className="banner error" role="alert">
+        <h1 ref={heading} tabIndex={-1}>The check could not be completed</h1>
+        <h2>Something went wrong inside Diagnex, so it cannot tell you how urgent this is.</h2>
+        <p>Do not take this as good news. If you feel very unwell or are worried, {country.emergency ? <>call <a href={`tel:${country.emergency}`}>{country.emergency}</a></> : 'call your local emergency number'} or ask a doctor now.</p>
+      </section><button type="button" className="outline-pill full" onClick={() => router.push('/home', 'back', 'pop')}>Go Back and Try Again</button></div></IonContent>
+    </IonPage>
+  );
+
+  const { view } = done.outcome, { level, result, crisisOnly } = view, look = LOOK[level], emergency = level === 'emergency';
+  const open = emergency ? [] : questions(known(done), done.person, 2).filter((id) => !finished.draft.unsure.includes(id));
+  const summary = summarise(done, finished.at), saved = savedAt === finished.at;
+  const toast = (message: string, color?: string) => void presentToast({ message, duration: 2500, ...(color ? { color } : {}) });
 
   const handleSave = () => {
-    saveAnalysis(result);
-    presentToast({ message: 'Analysis saved to history', duration: 2000, color: 'success' });
+    if (saved) return toast('This check is already saved');
+    const id = finished.at.toISOString();
+    const ok = store.saveHistory([{ id, at: id, level, symptoms: result.symptoms.map((s) => SYMPTOMS[s].label), matches: result.matches.map((m) => m.condition.name), summary, readings: done.readings, answers: done.answers }, ...store.history().filter((h) => h.id !== id)]);
+    if (ok) setSavedAt(finished.at);
+    toast(ok ? 'Analysis saved to history, on this device only' : 'This browser does not allow saving', ok ? 'success' : 'danger');
   };
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(JSON.stringify(result, null, 2));
-    presentToast({ message: 'Copied to clipboard', duration: 2000 });
-  };
-
+  const handleCopy = async () => { try { await navigator.clipboard.writeText(summary); toast('Copied to clipboard'); } catch { toast('This browser blocks copying', 'danger'); } };
   const handleShare = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Diagnex Analysis',
-          text: `Severity: ${result.severityLabel}\n\nTop conditions:\n${result.conditions?.map(c => `- ${c.name} (${c.likelihood}%)`).join('\n')}\n\n${result.urgencyMessage}`
-        });
-      } catch (err) {
-        console.error('Error sharing', err);
-      }
-    } else {
-      presentToast({ message: 'Sharing not supported on this device', duration: 2000 });
-    }
-  };
-
-  let bannerConfig = { bg: '#D1FAE5', border: '#10B981', icon: '✅' };
-  if (result.severity === 'medium') bannerConfig = { bg: '#FEF3C7', border: '#F59E0B', icon: '⚠️' };
-  else if (result.severity === 'high') bannerConfig = { bg: '#FFE4CC', border: '#F97316', icon: '🔶' };
-  else if (result.severity === 'critical') bannerConfig = { bg: '#FFD6D6', border: '#EF4444', icon: '🚨' };
-
-  const barData = {
-    labels: result.conditions?.slice(0, 5).map(c => c.name) || [],
-    datasets: [{
-      label: 'Likelihood %',
-      data: result.conditions?.slice(0, 5).map(c => c.likelihood) || [],
-      backgroundColor: result.conditions?.slice(0, 5).map(c => c.likelihood > 60 ? '#EF4444' : c.likelihood > 30 ? '#F59E0B' : '#10B981'),
-      borderRadius: 4
-    }]
-  };
-
-  const sysMatches = result.system_matches || [];
-  const radarData = {
-    labels: ['Cardiovascular', 'Respiratory', 'Neurological', 'Digestive', 'Infectious', 'Metabolic'],
-    datasets: [{
-      label: 'System Affected',
-      data: [
-        sysMatches.includes('Cardiovascular') ? 10 : 2,
-        sysMatches.includes('Respiratory') ? 10 : 2,
-        sysMatches.includes('Neurological') ? 10 : 2,
-        sysMatches.includes('Digestive') ? 10 : 2,
-        sysMatches.includes('Infectious') ? 10 : 2,
-        sysMatches.includes('Metabolic') ? 10 : 2
-      ],
-      backgroundColor: 'rgba(250, 218, 221, 0.6)',
-      borderColor: '#E85A5A',
-      borderWidth: 2,
-      pointBackgroundColor: '#E85A5A'
-    }]
-  };
-
-  let riskScore = 20;
-  if (result.severity === 'medium') riskScore = 50;
-  if (result.severity === 'high') riskScore = 80;
-  if (result.severity === 'critical') riskScore = 95;
-
-  const gaugeData = {
-    labels: ['Risk', 'Safe'],
-    datasets: [{
-      data: [riskScore, 100 - riskScore],
-      backgroundColor: [riskScore > 60 ? '#EF4444' : riskScore > 30 ? '#F59E0B' : '#10B981', '#F0D6DA'],
-      circumference: 180,
-      rotation: 270,
-      borderWidth: 0,
-      cutout: '80%'
-    }]
+    if (!navigator.share) return toast('Sharing is not supported on this device');
+    try { await navigator.share({ title: 'Diagnex summary', text: summary }); } catch { /* the person closed the share sheet */ }
   };
 
   return (
     <IonPage>
-      <IonHeader className="ion-no-border">
-        <IonToolbar style={{ '--background': 'var(--accent-strong)' }}>
-          <IonButtons slot="start">
-            <IonBackButton defaultHref="/home" style={{ color: 'white' }} />
-          </IonButtons>
-          <IonTitle style={{ fontFamily: 'var(--font-display)', fontWeight: 700, color: 'white' }}>Analysis</IonTitle>
-        </IonToolbar>
-      </IonHeader>
-      <IonContent fullscreen style={{ '--background': 'var(--bg-primary)' }} className="ion-padding">
-        
-        <div className="animate-in" style={{ 
-          background: bannerConfig.bg, 
-          borderLeft: `5px solid ${bannerConfig.border}`, 
-          borderRadius: '16px', 
-          padding: '20px', 
-          marginBottom: '24px',
-          boxShadow: '0 4px 24px rgba(232, 90, 90, 0.08)',
-          animation: result.severity === 'critical' ? 'criticalPulse 2s infinite' : 'none'
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '24px' }}>{bannerConfig.icon}</span>
-            <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 700, color: '#1A1A1A', fontFamily: 'var(--font-display)' }}>
-              {result.severityLabel}
-            </h2>
-          </div>
-          <h3 style={{ margin: '0 0 8px 0', fontSize: '1.1rem', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'Plus Jakarta Sans' }}>
-            {result.urgencyMessage}
-          </h3>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-secondary)', fontFamily: 'Plus Jakarta Sans' }}>
-            {result.disclaimer}
-          </p>
+      {bar('Analysis')}
+      <IonContent className="plain-content" ref={content}>
+        <div className="wide results">
+          <section className={`banner ${level}`} style={{ background: look.tint, borderLeftColor: look.color }}>
+            <div className="banner-title"><span aria-hidden="true">{look.icon}</span><h1 ref={heading} tabIndex={-1}>{crisisOnly ? 'Please Talk to Someone Now' : look.title}</h1></div>
+            <h2>{view.reason}</h2>
+            {result.crisis && <div className="act"><p><b>If you might act on these thoughts, or have already hurt yourself, call {country.emergency || 'your local emergency number'}.</b> Otherwise, trained people will listen at any hour:</p>
+              <p className="calls">{country.crisis && <a className="call" href={`tel:${country.crisis.number.replace(/ /g, '')}`}>Call {country.crisis.name}, {country.crisis.number}</a>}<a className="call quiet" href="https://findahelpline.com">Helplines in other countries</a></p>
+              <p>Tell somebody near you, and do not stay alone if you can avoid it.</p></div>}
+            {emergency && !crisisOnly && <div className="act"><p className="calls">{country.emergency ? <a className="call" href={`tel:${country.emergency}`}>Call {country.emergency}</a> : <b>Call your local emergency number.</b>}<IonRouterLink className="call quiet" routerLink="/doctors">Find a hospital</IonRouterLink></p></div>}
+            {level === 'today' && <div className="act"><p className="calls"><IonRouterLink className="call quiet" routerLink="/doctors">Find care near you</IonRouterLink></p></div>}
+            <p className="small">This is not a medical diagnosis. {emergency ? '' : 'If you are worried, ask a doctor, whatever this page says.'}</p>
+          </section>
+
+          {result.rules.length > 0 && <section aria-labelledby="why"><h2 id="why" className="section-title">Why</h2>
+            <ul className="card ticks">{result.rules.map((r) => <li key={r.id}><i className="dot" style={{ background: look.color }} /><p>{r.why} <a href={r.source} target="_blank" rel="noreferrer">Read the source</a></p></li>)}</ul></section>}
+
+          {Object.keys(done.readings).length > 0 && <VitalsCard readings={done.readings} typedTemperature={finished.draft.temperature} />}
+
+          {crisisOnly ? null : <>
+            {result.symptoms.length > 0 && <section aria-labelledby="visual"><h2 id="visual" className="section-title">Visual Insights</h2>
+              {charts ? <Suspense fallback={<div className="chart-wait" />}><Charts view={view} /></Suspense> : <div className="chart-wait" />}</section>}
+
+            {view.fits.length > 0 && <section aria-labelledby="fit"><h2 id="fit" className="section-title">{emergency ? 'Less Urgent Things That Share These Symptoms' : 'Possible Conditions'}</h2>
+              <p className="under-title">{emergency ? 'Do not let this list delay you.' : 'These conditions share your symptoms. It may be one of them, or something else.'}</p>
+              <ul className="conditions">{view.fits.map((f) => <ConditionCard key={f.match.condition.id} fit={f} />)}</ul></section>}
+
+            <section aria-labelledby="advice"><h2 id="advice" className="section-title">Recommendations</h2>
+              <ul className="card ticks">{advice(level).map((a) => <li key={a}><IonIcon icon={checkmarkCircle} aria-hidden="true" /><p>{a}</p></li>)}</ul></section>
+
+            <IonButton className="big-pill" expand="block" onClick={() => toast('The new PDF report is built in step 4')}><IonIcon slot="start" icon={downloadOutline} aria-hidden="true" />Download Full Report (PDF)</IonButton>
+          </>}
+
+          {/* Whatever is still worth asking. Each answer updates the page at once. */}
+          {open.length > 0 && !crisisOnly && <FollowUpFlow title="Follow-up Questions" questions={open} answers={done.answers} unsure={[]} onAnswer={answer} />}
+
+          <button type="button" className="outline-pill full" onClick={() => { restart(); router.push('/home', 'back', 'pop'); }}>Start New Analysis</button>
         </div>
 
-        {/* VITALS DISPLAY — only show if any biometric was submitted */}
-        {(request.bpm || request.bodyTemp || request.spo2) && (
-          <VitalsCard
-            bpm={request.bpm}
-            temp={request.bodyTemp}
-            spo2={request.spo2}
-          />
-        )}
-
-        {/* CHARTS */}
-        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, marginBottom: '16px', color: 'var(--text-primary)' }}>Visual Insights</h3>
-        
-        <div style={{ background: 'white', borderRadius: '16px', padding: '16px', marginBottom: '16px', border: '1px solid var(--border-color)', boxShadow: '0 4px 24px rgba(232,90,90,0.05)' }}>
-          <h4 style={{ margin: '0 0 16px 0', fontFamily: 'Plus Jakarta Sans', fontSize: '14px', fontWeight: 700, color: '#1A1A1A' }}>Condition Likelihood</h4>
-          <Bar data={barData} options={{ indexAxis: 'y', animation: { duration: 1000 }, plugins: { legend: { display: false } }, scales: { x: { max: 100 } } }} />
-        </div>
-
-        <div style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
-          <div style={{ flex: 1, background: 'white', borderRadius: '16px', padding: '16px', border: '1px solid var(--border-color)', boxShadow: '0 4px 24px rgba(232,90,90,0.05)' }}>
-            <h4 style={{ margin: '0 0 8px 0', fontFamily: 'Plus Jakarta Sans', fontSize: '14px', fontWeight: 700, color: '#1A1A1A', textAlign: 'center' }}>Affected Systems</h4>
-            <Radar data={radarData} options={{ plugins: { legend: { display: false } }, scales: { r: { ticks: { display: false }, min: 0, max: 10 } } }} />
-          </div>
-          <div style={{ flex: 1, background: 'white', borderRadius: '16px', padding: '16px', border: '1px solid var(--border-color)', boxShadow: '0 4px 24px rgba(232,90,90,0.05)', position: 'relative' }}>
-            <h4 style={{ margin: '0 0 8px 0', fontFamily: 'Plus Jakarta Sans', fontSize: '14px', fontWeight: 700, color: '#1A1A1A', textAlign: 'center' }}>Risk Score</h4>
-            <div style={{ position: 'relative', marginTop: '20px' }}>
-              <Doughnut data={gaugeData} options={{ plugins: { legend: { display: false }, tooltip: { enabled: false } }, rotation: -90, circumference: 180 }} />
-              <div style={{ position: 'absolute', bottom: '0', left: '0', width: '100%', textAlign: 'center', fontFamily: 'Cormorant Garamond', fontSize: '28px', fontWeight: 700, color: '#1A1A1A' }}>{riskScore}</div>
-            </div>
-          </div>
-        </div>
-
-        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, marginBottom: '16px', color: 'var(--text-primary)' }}>
-          Possible Conditions
-        </h3>
-        
-        {result.conditions?.map((condition, idx) => (
-          <ConditionCard 
-            key={idx} 
-            name={condition.name} 
-            likelihood={condition.likelihood} 
-            description={condition.description} 
-            severityColor={result.severityColor} 
-          />
-        ))}
-
-        <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, margin: '24px 0 16px 0', color: 'var(--text-primary)' }}>
-          Recommendations
-        </h3>
-        
-        <div style={{ background: 'white', borderRadius: '16px', padding: '0 16px', border: '1px solid var(--border-color)' }}>
-          {result.recommendations?.map((rec, idx) => (
-            <div key={idx} style={{ 
-              display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '16px 0',
-              borderBottom: idx < result.recommendations.length - 1 ? '1px solid #F0D6DA' : 'none'
-            }}>
-              <IonIcon icon={checkmarkCircle} style={{ color: '#10B981', fontSize: '20px', marginTop: '2px', flexShrink: 0 }} />
-              <div style={{ fontFamily: 'Plus Jakarta Sans', fontSize: '14px', color: '#6B6B6B', lineHeight: '1.5' }}>
-                {rec}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <DownloadReportButton result={result} request={request} />
-
-        <FollowUpFlow 
-          questions={result.followUpQuestions || []} 
-          initialRequest={request} 
-          onUpdateResult={(newRes) => {
-            setResult(newRes);
-            localStorage.setItem('diagnex_last_result', JSON.stringify(newRes));
-          }} 
-          onError={msg => presentToast({ message: msg, color: 'danger', duration: 3000 })} 
-        />
-
-        <div style={{ marginTop: '32px', marginBottom: '24px' }}>
-          <IonButton expand="block" fill="outline" style={{ height: '50px', '--border-radius': '50px', fontFamily: 'Plus Jakarta Sans', fontWeight: 600, '--border-color': 'var(--border-color)', '--color': 'var(--accent-strong)' }} onClick={() => history.push('/home')}>
-            Start New Analysis
-          </IonButton>
-        </div>
-
-        <IonFab vertical="bottom" horizontal="end" slot="fixed" style={{ marginBottom: '16px' }}>
-          <IonFabButton style={{ '--background': 'var(--accent-strong)' }}>
-            <IonIcon icon={addOutline} />
-          </IonFabButton>
+        <IonFab vertical="bottom" horizontal="end" slot="fixed">
+          <IonFabButton aria-label="Save, copy or share"><IonIcon icon={addOutline} aria-hidden="true" /></IonFabButton>
           <IonFabList side="top">
-            <IonFabButton onClick={handleSave} style={{ '--background': '#10B981', '--color': 'white' }}>
-              <IonIcon icon={bookmarkOutline} />
-            </IonFabButton>
-            <IonFabButton onClick={handleCopy} style={{ '--background': '#F59E0B', '--color': 'white' }}>
-              <IonIcon icon={copyOutline} />
-            </IonFabButton>
-            <IonFabButton onClick={handleShare} style={{ '--background': '#3B82F6', '--color': 'white' }}>
-              <IonIcon icon={shareSocial} />
-            </IonFabButton>
+            <IonFabButton aria-label="Save on this device" onClick={handleSave} className="fab-save"><IonIcon icon={bookmarkOutline} aria-hidden="true" /></IonFabButton>
+            <IonFabButton aria-label="Copy the summary" onClick={() => void handleCopy()} className="fab-copy"><IonIcon icon={copyOutline} aria-hidden="true" /></IonFabButton>
+            <IonFabButton aria-label="Share the summary" onClick={() => void handleShare()} className="fab-share"><IonIcon icon={shareSocial} aria-hidden="true" /></IonFabButton>
           </IonFabList>
         </IonFab>
-
       </IonContent>
     </IonPage>
   );
