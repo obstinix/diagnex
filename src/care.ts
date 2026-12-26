@@ -21,10 +21,17 @@ async function ask(url: string, init?: RequestInit): Promise<unknown> {
   return r.json().catch(() => { throw new CareError('The map service sent something unreadable.'); });
 }
 
+/**
+ * Nominatim's policy (operations.osmfoundation.org/policies/nominatim) allows at most one search a second, forbids searching
+ * while somebody types, and asks to remember answers. So this runs only when Search is pressed, and repeats are not sent again.
+ */
+const remembered = new Map<string, Spot>();
 export async function findPlace(text: string): Promise<Spot> {
+  const key = text.toLowerCase(), hit = remembered.get(key); if (hit) return hit;
   const found = await ask(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: text, format: 'jsonv2', limit: '1' })}`) as { lat: string; lon: string; display_name: string }[];
   if (!found[0]) throw new CareError(`No place called "${text}" was found. Check the spelling, or add the country.`);
-  return { lat: round(Number(found[0].lat)), lon: round(Number(found[0].lon)), label: found[0].display_name.split(',').slice(0, 2).join(',') };
+  const spot = { lat: round(Number(found[0].lat)), lon: round(Number(found[0].lon)), label: found[0].display_name.split(',').slice(0, 2).join(',') };
+  remembered.set(key, spot); return spot;
 }
 
 const KINDS: Record<string, string> = { hospital: 'Hospital', clinic: 'Clinic', doctors: 'Doctor', pharmacy: 'Pharmacy' };
