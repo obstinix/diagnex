@@ -1,0 +1,87 @@
+/* Moved unchanged from the original Landing.tsx, then extended at the end. */
+.landing-bg {
+  background: linear-gradient(135deg, #FFF0F3 0%, #FFF8F0 50%, #F0F4FF 100%);
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+.blob-1 {
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, #FADADD 0%, transparent 70%);
+  opacity: 0.5;
+  z-index: 0;
+  pointer-events: none;
+}
+.blob-2 {
+  position: absolute;
+  bottom: -50px;
+  left: -50px;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, #FFD6D6 0%, transparent 70%);
+  opacity: 0.4;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 24px;
+  display: flex;
+  flex-direction: column;
+  min-height: 90vh;
+}
+
+@media (min-width: 992px) {
+  .hero-content {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.floating-card {
+  animation: floatBob 4s ease-in-out infinite;
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0) rotate(3deg); }
+  50% { transform: translateY(-15px) rotate(3deg); }
+}
+
+.marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+  padding: 20px 0;
+}
+
+.marquee-content {
+  display: inline-block;
+  animation: marquee 30s linear infinite;
+}
+
+.marquee-content.reverse {
+  animation: marqueeReverse 35s linear infinite;
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marqueeReverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+/* From inline styles and mouse handlers in the original */
+.pill { transition: transform .2s ease; }
+@media (hover: hover) { .pill:hover { transform: translateY(-2px); } }
+.strip-pill { margin: 0 8px; padding: 8px 20px; border-radius: 50px; background: #FADADD; color: var(--coral-text); font-family: var(--font-body); font-size: 14px; font-weight: 600; }
