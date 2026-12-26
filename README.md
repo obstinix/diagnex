@@ -1,24 +1,35 @@
 <div align="center">
 
-<img src="assets/logo/diagnex-light.svg" alt="The Diagnex logo: two petals forming a heart" width="88">
+<img src="assets/logo/diagnex-light.svg" alt="The Diagnex logo: two petals forming a heart" width="150">
 
 # Diagnex
 
-**Know what your body is telling you.**
+### Know what your body is telling you
 
-A private symptom checker that runs entirely in the browser.<br>
+[![Live demo](https://img.shields.io/badge/Live_demo-diagnex.pages.dev-E85A5A?style=for-the-badge&labelColor=1A1A1A)](https://diagnex.pages.dev/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/obstinix/diagnex/ci.yml?branch=main&style=for-the-badge&label=tests&labelColor=1A1A1A)](https://github.com/obstinix/diagnex/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-EPL--2.0-B93037?style=for-the-badge&labelColor=1A1A1A)](LICENSE)
+
+[![React 19.3.1](https://img.shields.io/badge/React-19.3.1-087EA4?style=for-the-badge&logo=react&logoColor=white&labelColor=1A1A1A)](https://react.dev)
+[![TypeScript 7.1.2](https://img.shields.io/badge/TypeScript-7.1.2-3178C6?style=for-the-badge&logo=typescript&logoColor=white&labelColor=1A1A1A)](https://www.typescriptlang.org)
+[![Ionic 8.8.4](https://img.shields.io/badge/Ionic-8.8.4-3880FF?style=for-the-badge&logo=ionic&logoColor=white&labelColor=1A1A1A)](https://ionicframework.com)
+[![Vite 8.4.6](https://img.shields.io/badge/Vite-8.4.6-646CFF?style=for-the-badge&logo=vite&logoColor=white&labelColor=1A1A1A)](https://vite.dev)
+[![Chart.js 4.5.1](https://img.shields.io/badge/Chart.js-4.5.1-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white&labelColor=1A1A1A)](https://www.chartjs.org)
+[![jsPDF 4.2.1](https://img.shields.io/badge/jsPDF-4.2.1-B93037?style=for-the-badge&labelColor=1A1A1A)](https://github.com/parallax/jsPDF)
+[![Leaflet 1.9.4](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet&logoColor=white&labelColor=1A1A1A)](https://leafletjs.com)
+[![Playwright 1.66.1](https://img.shields.io/badge/Playwright-1.66.1-2EAD33?style=for-the-badge&labelColor=1A1A1A)](https://playwright.dev)
+[![axe-core 4.14.1](https://img.shields.io/badge/axe--core-4.14.1-663399?style=for-the-badge&labelColor=1A1A1A)](https://github.com/dequelabs/axe-core)
+[![Node.js 22.23+](https://img.shields.io/badge/Node.js-22.23%2B-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white&labelColor=1A1A1A)](https://nodejs.org)
+[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare-Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white&labelColor=1A1A1A)](https://pages.cloudflare.com)
+
+**A private symptom checker that runs entirely in the browser.**<br>
 It looks for danger signs first, then shows how soon to get help and which conditions fit.
 
-[![Live demo](https://img.shields.io/badge/Live_demo-diagnex.pages.dev-E85A5A?style=flat-square)](https://diagnex.pages.dev/)
-[![CI](https://img.shields.io/github/actions/workflow/status/obstinix/diagnex/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/obstinix/diagnex/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-EPL--2.0-B93037?style=flat-square)](LICENSE)
-[![React](https://img.shields.io/badge/React-19-1A1A1A?style=flat-square&logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-1A1A1A?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
-[![Ionic](https://img.shields.io/badge/Ionic-8-1A1A1A?style=flat-square&logo=ionic)](https://ionicframework.com)
+**[Try it](https://diagnex.pages.dev/)** · **[Watch the demo in 4K](https://diagnex.pages.dev/diagnex-demo-4k.mp4)** · **[Read the research](#3-research-background)** · **[Report a bug](https://github.com/obstinix/diagnex/issues/new)**
 
-**[Try it](https://diagnex.pages.dev/)** · **[Report a bug](https://github.com/obstinix/diagnex/issues/new)** · **[How the engine works](#6-how-the-engine-works)**
+<a href="https://diagnex.pages.dev/diagnex-demo-4k.mp4"><img src="assets/screenshots/demo.webp" alt="A recording of Diagnex: a card is turned, a symptom is chosen on the body map, a headache is checked, and typing chest pain brings up an emergency warning at once. Select it to watch in 4K." width="100%"></a>
 
-<img src="assets/screenshots/demo.webp" alt="A short recording: a headache is described, questions are answered and a result appears. Then chest pain is typed and an emergency warning appears at once." width="900">
+<sub>Select the recording to watch it in 4K (3840 × 2160).</sub>
 
 </div>
 
@@ -31,34 +42,38 @@ It looks for danger signs first, then shows how soon to get help and which condi
 
 1. [Overview](#1-overview)
 2. [Why it exists](#2-why-it-exists)
-3. [Features](#3-features)
-4. [Conditions by body system](#4-conditions-by-body-system)
-   - [Nose, throat, ears and lungs](#41-nose-throat-ears-and-lungs)
-   - [Heart and circulation](#42-heart-and-circulation)
-   - [Head and nerves](#43-head-and-nerves)
-   - [Mind and sleep](#44-mind-and-sleep)
-   - [Stomach, bowels and liver](#45-stomach-bowels-and-liver)
-   - [Kidneys, bladder and periods](#46-kidneys-bladder-and-periods)
-   - [Hormones, fluids and heat](#47-hormones-fluids-and-heat)
-   - [Infections with fever or rash](#48-infections-with-fever-or-rash)
-   - [Skin and eyes](#49-skin-and-eyes)
-   - [Back, joints and muscles](#410-back-joints-and-muscles)
-5. [Readings](#5-readings)
-6. [How the engine works](#6-how-the-engine-works)
-7. [Danger rules](#7-danger-rules)
-8. [PDF report](#8-pdf-report)
-9. [Find Care](#9-find-care)
-10. [Architecture](#10-architecture)
-11. [Tech stack](#11-tech-stack)
-12. [Getting started](#12-getting-started)
-13. [Project structure](#13-project-structure)
-14. [Using the app](#14-using-the-app)
-15. [Privacy](#15-privacy)
-16. [Tests and accessibility](#16-tests-and-accessibility)
-17. [Limits](#17-limits)
-18. [Contributing](#18-contributing)
-19. [License](#19-license)
-20. [Medical disclaimer](#20-medical-disclaimer)
+3. [Research background](#3-research-background)
+4. [Features](#4-features)
+5. [Conditions by body system](#5-conditions-by-body-system)
+   - [Nose, throat, ears and lungs](#51-nose-throat-ears-and-lungs)
+   - [Heart and circulation](#52-heart-and-circulation)
+   - [Head and nerves](#53-head-and-nerves)
+   - [Mind and sleep](#54-mind-and-sleep)
+   - [Stomach, bowels and liver](#55-stomach-bowels-and-liver)
+   - [Kidneys, bladder and periods](#56-kidneys-bladder-and-periods)
+   - [Hormones, fluids and heat](#57-hormones-fluids-and-heat)
+   - [Infections with fever or rash](#58-infections-with-fever-or-rash)
+   - [Skin and eyes](#59-skin-and-eyes)
+   - [Back, joints and muscles](#510-back-joints-and-muscles)
+6. [Readings](#6-readings)
+7. [How the engine works](#7-how-the-engine-works)
+8. [Formal model](#8-formal-model)
+9. [Danger rules](#9-danger-rules)
+10. [Evaluation](#10-evaluation)
+11. [PDF report](#11-pdf-report)
+12. [Find Care](#12-find-care)
+13. [Architecture](#13-architecture)
+14. [Tech stack and versions](#14-tech-stack-and-versions)
+15. [Getting started](#15-getting-started)
+16. [Project structure](#16-project-structure)
+17. [Using the app](#17-using-the-app)
+18. [Privacy](#18-privacy)
+19. [Tests and accessibility](#19-tests-and-accessibility)
+20. [Limits](#20-limits)
+21. [Contributing](#21-contributing)
+22. [License](#22-license)
+23. [Medical disclaimer](#23-medical-disclaimer)
+24. [References](#24-references)
 
 ---
 
@@ -83,7 +98,38 @@ Searching the web for a symptom often leads to a page about the worst case, or t
 | **No made-up numbers** | A condition "fits well" or "fits in part". There is no percentage, because nobody could calculate one from a short list of symptoms. |
 | **Nothing leaves the device during a check** | It also works without a connection after the first visit. |
 
-## 3. Features
+## 3. Research background
+
+This section summarises what published studies say about symptom checkers, and what Diagnex does about each finding. The figures come from the papers' abstracts, found through PubMed. Full details are in the [references](#24-references).
+
+### What is known about symptom checkers
+
+| Study | Material | Main findings |
+|---|---|---|
+| Semigran et al., 2015 [[1]](#24-references) | 23 tools, 45 patient vignettes | Right diagnosis listed first in 34% of evaluations. Suitable triage advice in 57%: 80% for emergencies, 33% for self-care. |
+| Chambers et al., 2019 [[2]](#24-references) | Systematic review, 27 studies | Evidence on patient safety was weak. Diagnostic accuracy was generally low. |
+| Schmieding et al., 2022 [[3]](#24-references) | 22 tools, the same 45 vignettes | Median triage accuracy 55.8%, close to 59.1% in 2015. The newer tools missed more than 40% of emergencies. |
+| Wallace et al., 2022 [[4]](#24-references) | Systematic review, 10 studies | The first diagnosis was right in 19 to 37.9%. Triage accuracy ranged from 48.8 to 90.1%. |
+| Fraser et al., 2022 [[5]](#24-references) | One tool, 40 emergency department patients | At least two of three physicians judged 14% of its triage advice (5 of 37) unsafe and too risky. |
+
+Two conclusions matter most here. Naming the right condition is harder than judging urgency, and the most serious error is a missed emergency.
+
+### From findings to design
+
+| Finding | Decision in Diagnex |
+|---|---|
+| Diagnoses are often wrong [[1]](#24-references) [[4]](#24-references) | Urgency is the headline. Conditions come second, with the reasons for and against each. |
+| Newer tools miss emergencies [[3]](#24-references) | Danger signs are 41 separate rules that run first. No score can outweigh them. |
+| Evidence on safety is weak [[2]](#24-references) | No accuracy is claimed. The code, the rules and their sources are open to inspection. |
+| Early warning scores use vital signs to find patients at risk [[6]](#24-references) | Temperature, pulse and oxygen use published single-reading limits. |
+| Simple negation rules work well on clinical text [[7]](#24-references) | "No fever" is recognised with regular expressions of limited reach, not a language model. |
+| People read words such as "likely" very differently [[8]](#24-references) [[9]](#24-references) | Results describe fit with a typical pattern, not a probability, and always list the signs behind it. |
+| Health apps commonly share user data [[10]](#24-references) [[11]](#24-references) | There is no server to share with. A check sends nothing. |
+| Health anxiety goes along with searching for health information online [[12]](#24-references) | Calm wording, no list of rare diseases, and advice to ask a doctor when worried. |
+
+These papers did not study Diagnex. They explain its design, but they are not evidence that it works.
+
+## 4. Features
 
 | Feature | What it does |
 |---|---|
@@ -104,13 +150,15 @@ Searching the web for a symptom often leads to a page about the worst case, or t
 
 <img src="assets/screenshots/phones.webp" alt="Four phone screens: a danger warning while typing, an emergency result with a call button, a calmer result, and the guide" width="900">
 
-## 4. Conditions by body system
+<img src="assets/screenshots/front-body.webp" alt="The second slide of the front page: a body map with the tummy selected and two symptoms chosen" width="900">
+
+## 5. Conditions by body system
 
 Diagnex compares symptoms with 62 conditions. The tables below come from [`conditions.ts`](src/engine/conditions.ts) and show up to five of the strongest signs for each. "Usual care" is what the condition normally calls for. A danger rule can always ask for more.
 
-Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other emergencies are not in this list on purpose. They are handled by the [danger rules](#7-danger-rules), which do not wait for a match.
+Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other emergencies are not in this list on purpose. They are handled by the [danger rules](#9-danger-rules), which do not wait for a match.
 
-### 4.1 Nose, throat, ears and lungs
+### 5.1 Nose, throat, ears and lungs
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -129,7 +177,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **COPD** | shortness of breath, coughing up phlegm, cough | See a doctor soon | [NHS](https://www.nhs.uk/conditions/chronic-obstructive-pulmonary-disease-copd/) |
 | **Tuberculosis (TB)** | cough, night sweats, weight loss without trying, coughing up blood | See a doctor soon | [NHS](https://www.nhs.uk/conditions/tuberculosis-tb/) |
 
-### 4.2 Heart and circulation
+### 5.2 Heart and circulation
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -137,7 +185,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Blood clot in the leg (DVT)** | pain and swelling in one leg, hot, painful, swollen skin | Seek care today | [NHS](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/) |
 | **Iron deficiency anaemia** | tiredness, pale skin, shortness of breath, heavy periods | See a doctor soon | [NHS](https://www.nhs.uk/conditions/iron-deficiency-anaemia/) |
 
-### 4.3 Head and nerves
+### 5.3 Head and nerves
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -148,7 +196,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Carpal tunnel syndrome** | tingling or numb fingers, weak thumb or grip | At home | [NHS](https://www.nhs.uk/conditions/carpal-tunnel-syndrome/) |
 | **Sciatica** | pain shooting down one leg | At home | [NHS](https://www.nhs.uk/conditions/sciatica/) |
 
-### 4.4 Mind and sleep
+### 5.4 Mind and sleep
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -157,7 +205,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Panic attack** | sudden attacks of fear, racing or fluttering heart, sudden sweating | See a doctor soon | [NHS](https://www.nhs.uk/mental-health/conditions/panic-disorder/) |
 | **Insomnia** | trouble sleeping, tiredness | At home | [NHS](https://www.nhs.uk/conditions/insomnia/) |
 
-### 4.5 Stomach, bowels and liver
+### 5.5 Stomach, bowels and liver
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -170,7 +218,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Appendicitis** | pain moving to the lower right of the tummy, tummy pain, loss of appetite | Seek care today | [NHS](https://www.nhs.uk/conditions/appendicitis/) |
 | **Hepatitis** | yellow skin or eyes, dark, strong pee | Seek care today | [NHS](https://www.nhs.uk/conditions/hepatitis/) |
 
-### 4.6 Kidneys, bladder and periods
+### 5.6 Kidneys, bladder and periods
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -181,7 +229,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Endometriosis** | cramps around a period, heavy periods | See a doctor soon | [NHS](https://www.nhs.uk/conditions/endometriosis/) |
 | **Menopause or perimenopause** | hot flushes, periods changed or stopped | See a doctor soon | [NHS](https://www.nhs.uk/conditions/menopause-and-perimenopause/symptoms/) |
 
-### 4.7 Hormones, fluids and heat
+### 5.7 Hormones, fluids and heat
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -191,7 +239,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Dehydration** | unusual thirst, dark, strong pee | At home | [NHS](https://www.nhs.uk/conditions/dehydration/) |
 | **Heat exhaustion** | got very hot, or exercised in heat, dizziness or the room spinning, headache, feeling sick, sudden sweating | At home | [NHS](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) |
 
-### 4.8 Infections with fever or rash
+### 5.8 Infections with fever or rash
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -202,7 +250,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Chickenpox** | blisters, rash, itching | See a doctor soon | [NHS](https://www.nhs.uk/conditions/chickenpox/) |
 | **Shingles** | painful rash on one side of the body, rash, blisters | Seek care today | [NHS](https://www.nhs.uk/conditions/shingles/) |
 
-### 4.9 Skin and eyes
+### 5.9 Skin and eyes
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -214,7 +262,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Cellulitis** | hot, painful, swollen skin | Seek care today | [NHS](https://www.nhs.uk/conditions/cellulitis/) |
 | **Conjunctivitis** | red or sticky eyes, itchy, watering eyes | At home | [NHS](https://www.nhs.uk/conditions/conjunctivitis/) |
 
-### 4.10 Back, joints and muscles
+### 5.10 Back, joints and muscles
 
 | Condition | Main signs it looks for | Usual care | Source |
 |---|---|---|---|
@@ -222,7 +270,7 @@ Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other em
 | **Gout** | sudden severe pain in one joint, often the big toe, hot, swollen joint, painful joints | See a doctor soon | [NHS](https://www.nhs.uk/conditions/gout/) |
 | **Osteoarthritis** | painful joints, stiff joints | See a doctor soon | [NHS](https://www.nhs.uk/conditions/osteoarthritis/symptoms/) |
 
-## 5. Readings
+## 6. Readings
 
 Readings are optional. They count as facts: a thermometer beats "I feel hot", in both directions.
 
@@ -234,7 +282,7 @@ Readings are optional. They count as facts: a thermometer beats "I feel hot", in
 
 Values between these are shown as "slightly outside". A temperature of 38 °C or more counts as the symptom "high temperature". The limits follow the Royal College of Physicians' [National Early Warning Score 2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/).
 
-## 6. How the engine works
+## 7. How the engine works
 
 ```mermaid
 flowchart TD
@@ -254,6 +302,17 @@ flowchart TD
 
 **1. Reading.** Each symptom has a set of everyday phrases. "No fever or cough" marks both as absent. "But", a full stop or a comma ends the reach of a "no". If a text says both yes and no, yes wins, because missing a symptom is worse.
 
+```mermaid
+flowchart LR
+  A["Throbbing headache and<br>I feel sick. No fever."] --> B["Split where a no loses its reach:<br>full stop, comma, but, and"]
+  B --> C["Find phrases for<br>116 symptoms"]
+  C --> D{"A no before it,<br>at most 7 words away?"}
+  D -- "yes" --> E["Absent:<br>high temperature"]
+  D -- "no" --> F["Present: headache,<br>throbbing pain, feeling sick"]
+```
+
+The approach follows the idea of NegEx, a published algorithm of regular expressions with limited reach. In clinical notes it reached a specificity of 94.5% and a sensitivity of 77.8% [[7]](#24-references). Those figures belong to NegEx and hospital text, not to Diagnex.
+
 **2. Danger rules.** All 41 are checked before anything else. If one fires, it sets the level.
 
 **3. Matching.** Each condition has signs with a strength, and some signs it cannot do without.
@@ -272,6 +331,8 @@ flowchart TD
 
 **5. Your own rating.** A pain level of 8 or more, or "severe", can raise the advice by one step, up to "seek care today". It never lowers it. This is done in [`adapter.ts`](src/adapter.ts), outside the engine.
 
+<img src="assets/screenshots/questions.webp" alt="A few questions first: danger signs of a headache with Yes, No and Not sure" width="900">
+
 **6. Questions.** Danger signs related to what you mentioned come first. The rest are the signs that best separate the likely conditions.
 
 If the engine ever fails, the page says that it has no answer. It never falls back to a reassuring level.
@@ -280,7 +341,52 @@ If the engine ever fails, the page says that it has no answer. It never falls ba
 
 <img src="assets/screenshots/result.webp" alt="A result: See a Doctor Soon, with readings and charts" width="900">
 
-## 7. Danger rules
+## 8. Formal model
+
+This is the matching step written out. It follows [`index.ts`](src/engine/index.ts).
+
+Let $`w_c(s) \in \{1, 2, 3\}`$ be the strength of sign $`s`$ for condition $`c`$. Let $`P`$ be the symptoms a person has and $`D`$ the ones they said no to. Signs with strength 2 or 3 are called typical.
+
+```math
+S(c) = \sum_{s \in P} w_c(s) \;-\; 0.8 \sum_{\substack{s \in D \\ w_c(s) \ge 2}} w_c(s)
+\qquad
+T(c) = \sum_{w_c(s) \ge 2} w_c(s)
+\qquad
+r(c) = \frac{S(c)}{T(c)}
+```
+
+$`S`$ is the evidence, $`T`$ the whole typical pattern, and $`r`$ the share of that pattern which was described. With $`U(c)`$ as the number of symptoms the condition does not explain (a general symptom that a more specific one already implies is not counted), conditions are ordered by
+
+```math
+F(c) = S(c) - 0.6 \, U(c)
+```
+
+| Decision | Condition |
+|---|---|
+| Considered | Every required group has a sign in $`P`$, and age and sex fit |
+| Shown | $`S(c) \ge 2.5`$ and $`r(c) \ge 0.4`$, and $`F(c)`$ is at least 45% of the best one, at most five |
+| Fits well | $`r(c) \ge 0.8`$, at least 5 points of positive evidence, and $`U(c) \le 1`$ |
+| Fits in part | Shown, but not "fits well" |
+
+**Worked example.** "Throbbing headache and I feel sick. No fever.", then yes to "Do bright lights bother you?" and no to a sudden, extreme headache. For migraine, headache and throbbing pain count 3 each, feeling sick and light hurting the eyes 2 each. The typical pattern adds up to 12. So
+
+```math
+S = 10, \quad T = 12, \quad r = \tfrac{10}{12} \approx 0.83, \quad U = 0
+```
+
+which is "fits well". High temperature is not a sign of migraine, so denying it changes nothing. No danger rule fires, and the result is "See a Doctor Soon".
+
+**The level.** Danger rules decide first. Without one, the level is the most urgent usual care among the best match and all conditions that fit well. If nothing matches, it is "soon". Symptoms that last longer than three weeks, or weight loss without trying, turn "at home" into "soon". A person's own rating $`q`$ (pain of 8 or more, or "severe") is applied last:
+
+```math
+\text{level} = \max\bigl(\ell,\; \min(\ell + [q],\; \text{today})\bigr)
+```
+
+It can only stay the same or rise, and never passes "today" by itself. A level of "not enough information" stays as it is.
+
+**Why these numbers?** The strengths and thresholds were set by hand so that every condition can be reached and comes first when its main signs are present. They were not learned from patient data, and they are the weakest part of the model.
+
+## 9. Danger rules
 
 19 rules lead to "Get Emergency Help Now" and 22 to "Seek Care Today". This is the text people see.
 
@@ -344,7 +450,55 @@ If the engine ever fails, the page says that it has no answer. It never falls ba
 
 These open their own page: a crisis helpline and the emergency number, without charts or condition names. Helplines are built in for India, the United Kingdom and the United States. Everybody else gets a link to [findahelpline.com](https://findahelpline.com).
 
-## 8. PDF report
+<img src="assets/screenshots/danger.webp" alt="A danger warning under the header, shown while chest pain and sweating are typed" width="900">
+
+## 10. Evaluation
+
+### What has been measured
+
+These figures describe the engine itself. Run `npm run stats` to reproduce them.
+
+| Measure | Value |
+|---|---|
+| Knowledge base | 116 symptoms with 335 word patterns, 62 conditions, 353 links between them |
+| Signs per condition | 5.7 on average, from 1 to 12 |
+| Danger rules | 41, from 25 different source pages |
+| Coverage | Conditions use 95 of the symptoms, danger rules 58, and either of them 115. The remaining one, thoughts of self-harm, has its own path. |
+| One symptom alone | 16 lead to an emergency, 12 to "today", 69 to "soon", 18 to "at home", 1 to "not enough information" |
+| Every pair of symptoms (6,670) | 1,758 emergency, 1,113 today, 2,557 soon, 1,242 at home |
+| Time for one check | About 0.2 ms (median, on a desktop computer) |
+| Main script | About 224 KB compressed. Charts, map and PDF load later. |
+
+The single-symptom row shows the bias on purpose: 97 of 116 symptoms lead to a professional. Studies found the same caution in other symptom checkers [[1]](#24-references) [[2]](#24-references). Its price is that some people are sent to a doctor who did not need one.
+
+### What must always hold
+
+The tests check these properties over many inputs, not just examples:
+
+| Property | How it is checked |
+|---|---|
+| More symptoms never mean less urgency | 20,000 random people |
+| Every condition can be reached, and comes first when all its main signs are present | All 62 conditions |
+| A pain or severity rating never lowers a level | Every symptom with 12 combinations of ratings |
+| Limits sit exactly where the source puts them | Values on both sides of each limit |
+| A broken engine never produces a level | Deliberate failures |
+| "Fits well" always has a longer bar than "fits in part" | All 62 conditions |
+| Every rule and condition agrees with its source page | `npm run sources` downloads the pages and compares |
+
+### What has not been measured
+
+**Diagnostic and triage accuracy are unknown.** Nobody has tested Diagnex on patients or on independent vignettes. The tests show that it does what it was designed to do, not that the design is right.
+
+| Threat to validity | Consequence |
+|---|---|
+| Strengths were set by one developer | They may not reflect how often signs occur |
+| No clinician has reviewed the rules | A source may have been read too narrowly or too broadly |
+| Phrases were written, not collected | Real people will use words it does not know |
+| The early warning score was built for adults in hospital | At home, single readings can be less reliable |
+
+**A sensible next step** would be the set of 45 vignettes used in two of the studies above [[1]](#24-references) [[3]](#24-references). Diagnex could then be compared with published results. Somebody who did not write the rules should enter them.
+
+## 11. PDF report
 
 <img src="assets/screenshots/report.webp" alt="The first two pages of a sample report" width="900">
 
@@ -363,7 +517,7 @@ The report is drawn in the browser with jsPDF, using the app's own fonts. A shor
 
 Text the fonts cannot draw, such as a name in Hindi, is drawn by the browser and placed in the report as a picture.
 
-## 9. Find Care
+## 12. Find Care
 
 <img src="assets/screenshots/care.webp" alt="Find Care: a map of Pune with pins, and cards with distance, opening hours and directions. The places are examples." width="900">
 
@@ -384,7 +538,9 @@ Nothing is sent until you press a button, and the page lists what goes where:
 
 These are free public services with fair-use policies for [maps](https://operations.osmfoundation.org/policies/tiles/) and [searches](https://operations.osmfoundation.org/policies/nominatim/). They can be busy or refuse a request, and the page then says so. If you run your own copy with many visitors, use your own provider.
 
-## 10. Architecture
+## 13. Architecture
+
+### Modules
 
 ```mermaid
 flowchart LR
@@ -402,25 +558,190 @@ flowchart LR
   P -- "only in Find Care" --> OSM["OpenStreetMap services"]
 ```
 
+### System context
+
+```mermaid
+flowchart TB
+  U(["Person"]) --> D["Diagnex<br>in the browser"]
+  CF["Cloudflare Pages<br>static files only"] -- "first visit and updates" --> D
+  D <--> LS[("localStorage<br>profile, saved checks")]
+  D <--> CA[("Offline copy<br>of the app")]
+  D -- "place name" --> NO["Nominatim"]
+  D -- "position, rounded to 1 km" --> OV["Overpass"]
+  D -- "map area" --> TI["OpenStreetMap tiles"]
+  D -- "PDF, picture, text" --> DR(["Doctor or family"])
+```
+
+The three OpenStreetMap services are contacted only in Find Care. The person decides whether anything is shared.
+
+### One check, step by step
+
+```mermaid
+sequenceDiagram
+  actor P as Person
+  participant H as Check page
+  participant S as session.tsx
+  participant A as adapter.ts
+  participant E as engine
+  P->>H: types or taps
+  H->>S: change
+  S->>E: read(text)
+  E-->>S: symptoms, yes and no
+  S->>A: check(answers, readings, person, ratings)
+  A->>E: assess()
+  E-->>A: level, rules, matches
+  A-->>S: view, or an error without a level
+  alt emergency
+    S-->>H: warning at once
+  else otherwise
+    P->>H: Analyze Symptoms
+    H->>E: questions()
+    E-->>H: up to six, danger signs first
+    P->>H: answers
+  end
+  H->>P: Results
+```
+
+This runs again on every key press. It takes a fraction of a millisecond, so a warning does not wait for a button.
+
+### States of a check
+
+```mermaid
+stateDiagram-v2
+  [*] --> Entering
+  Entering --> Warning: danger rule fires
+  Warning --> Entering: symptom removed
+  Warning --> Results: Show what to do
+  Entering --> Problem: age or reading missing or wrong
+  Problem --> Entering: corrected
+  Entering --> Questions: Analyze Symptoms
+  Questions --> Results: See My Results
+  Entering --> Results: nothing left to ask
+  Results --> Results: follow-up answered
+  Results --> Saved: person saves it
+  Results --> Entering: Start New Analysis
+  Saved --> [*]
+```
+
+### Stored data
+
+```mermaid
+erDiagram
+  PROFILE {
+    string name
+    string age
+    string sex
+    string country
+    string bloodType
+    string conditions
+    string medicines
+    string allergies
+    string contact
+  }
+  SAVED_CHECK {
+    string id
+    string at
+    string level
+    list symptoms
+    list matches
+    string summary
+  }
+  READINGS {
+    number temperature
+    number pulse
+    number oxygen
+  }
+  DRAFT {
+    string text
+    map answers
+    string days
+    number pain
+    string severity
+  }
+  PERSON {
+    string age
+    string sex
+  }
+  SAVED_CHECK ||--o| READINGS : has
+  SAVED_CHECK ||--o| DRAFT : "can be reopened from"
+  SAVED_CHECK ||--o| PERSON : "was made for"
+```
+
+There are two keys in `localStorage`: `diagnex.profile` and `diagnex.history`. Data from the first version (`diagnex_profile`, `diagnex_history`) is still read.
+
+### Offline use and updates
+
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant W as sw.js
+  participant N as Cloudflare Pages
+  B->>N: first visit
+  N-->>B: page and scripts
+  B->>W: install
+  W->>N: fetch every file of this version
+  alt every answer is what it should be
+    W->>W: keep the copy, remove older ones
+  else a page came back instead of a script
+    W->>W: give up, try again next visit
+  end
+  Note over B,W: later
+  B->>W: open the app
+  W->>N: ask for the newest page
+  alt online
+    N-->>B: newest page
+  else offline
+    W-->>B: saved page and files
+  end
+```
+
+### From change to live site
+
+```mermaid
+flowchart LR
+  G["Push to main"] --> CI["GitHub Actions"]
+  CI --> T1["Install and audit"] --> T2["Unit tests"] --> T3["Browser tests"]
+  G --> CP["Cloudflare Pages"] --> BU["Type check and build"] --> LI["diagnex.pages.dev"]
+```
+
+Tests and deployment start at the same time. A failing test does not stop a deployment, so run `npm test` before you push.
+
+### Design notes
+
 - **The engine knows nothing about the screen.** It takes answers, readings and a person, and returns a result. The tests run it without a browser.
 - **The current check lives in memory.** It is gone when the tab closes, unless you save it.
 - **Charts, map and PDF code** load the first time they are needed. The main script is about 220 KB compressed.
 - **If a chart or the map fails**, only that part is replaced. The advice stays on the page.
 
-## 11. Tech stack
+## 14. Tech stack and versions
 
-| Part | Used for |
-|---|---|
-| [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org) | Interface and engine, in strict mode |
-| [Ionic React 8](https://ionicframework.com) | Page changes, slider and other controls |
-| [Vite](https://vite.dev) | Development and builds |
-| [Chart.js](https://www.chartjs.org) | Bars, radar and gauge |
-| [jsPDF](https://github.com/parallax/jsPDF) | PDF report |
-| [Leaflet](https://leafletjs.com) | Map |
-| [Playwright](https://playwright.dev), [axe-core](https://github.com/dequelabs/axe-core), Node's test runner | Tests |
-| [Cloudflare Pages](https://pages.cloudflare.com) | Hosting of static files |
+**In the app**
 
-Every dependency is pinned to an exact version. Fonts are bundled: Cormorant Garamond, Plus Jakarta Sans and JetBrains Mono.
+| Technology | Version | Used for |
+|---|---|---|
+| [React](https://react.dev) | 19.3.1 | Interface |
+| [React Router](https://v5.reactrouter.com) | 5.3.4 | Page addresses |
+| [Ionic React](https://ionicframework.com) | 8.8.4 | Page changes, slider and other controls |
+| [Ionicons](https://ionic.io/ionicons) | 8.0.13 | Icons |
+| [Chart.js](https://www.chartjs.org) | 4.5.1 | Bars, radar and gauge |
+| [react-chartjs-2](https://react-chartjs-2.js.org) | 5.3.1 | Chart.js in React |
+| [jsPDF](https://github.com/parallax/jsPDF) | 4.2.1 | PDF report |
+| [Leaflet](https://leafletjs.com) | 1.9.4 | Map |
+| [Cormorant Garamond](https://fontsource.org/fonts/cormorant-garamond), [Plus Jakarta Sans](https://fontsource.org/fonts/plus-jakarta-sans), [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) | 6.0.0 | Bundled fonts, from Fontsource |
+
+**To build and test it**
+
+| Technology | Version | Used for |
+|---|---|---|
+| [TypeScript](https://www.typescriptlang.org) | 7.1.2 | Types, in strict mode |
+| [Vite](https://vite.dev) | 8.4.6 | Development server and builds |
+| [Playwright](https://playwright.dev) | 1.66.1 | Browser tests |
+| [axe-core](https://github.com/dequelabs/axe-core) | 4.14.1 | Accessibility tests |
+| [Node.js](https://nodejs.org) | 22.23 or later, 24 in CI | Builds, scripts and unit tests |
+| [GitHub Actions](https://github.com/features/actions) | | Runs every test on each push to `main` |
+| [Cloudflare Pages](https://pages.cloudflare.com) | | Hosts the static files |
+
+Every dependency is pinned to an exact version. The medical engine uses none of them: it is plain TypeScript.
 
 | Colour | Value | Use |
 |---|---|---|
@@ -429,7 +750,7 @@ Every dependency is pinned to an exact version. Fonts are bundled: Cormorant Gar
 | Petal | `#FADADD` | Pills and soft areas |
 | Green, amber, orange, red | `#10B981` `#F59E0B` `#F97316` `#EF4444` | At home, doctor soon, today, emergency |
 
-## 12. Getting started
+## 15. Getting started
 
 You need [Node.js](https://nodejs.org) 22.23 or later. CI uses version 24.
 
@@ -449,6 +770,7 @@ Vite prints the local address, usually `http://localhost:5173`. There are no env
 | `npm run preview` | Serves that build locally, with offline support |
 | `npm test` | Runs unit and browser tests |
 | `npm run sources` | Downloads every source page and reports signs it does not mention |
+| `npm run stats` | Measures the engine and prints the figures in this README |
 | `npm run icons` | Redraws the logo files and icons |
 
 Before the first `npm test`, install the test browser:
@@ -459,7 +781,7 @@ npx playwright install chromium
 
 **To deploy**, serve `dist/` from the root of a domain. On Cloudflare Pages the build command is `npm run build` and the output folder is `dist`. The addresses in [`public/_redirects`](public/_redirects) must all lead to the start page.
 
-## 13. Project structure
+## 16. Project structure
 
 ```text
 diagnex/
@@ -483,12 +805,12 @@ diagnex/
 │   └── theme/               Colours, layout and motion
 ├── tests/                   Unit tests: engine, adapter, guide, README
 ├── e2e/                     Browser tests
-├── scripts/                 Source checker, icons, PDF fonts
-├── public/                  Icons, manifest, 404 page
+├── scripts/                 Source checker, statistics, icons, PDF fonts
+├── public/                  Icons, manifest, 404 page, 4K recording
 └── assets/                  Logo and README pictures
 ```
 
-## 14. Using the app
+## 17. Using the app
 
 ### A check
 
@@ -513,15 +835,15 @@ Fill in **Profile**, and the card is ready to share, save as a picture or print.
 
 *All people in these pictures are invented.*
 
-## 15. Privacy
+## 18. Privacy
 
 - During a check, nothing you enter is sent anywhere.
 - Your profile and the checks you save stay in this browser's `localStorage`. They are not encrypted, so anyone who can use this browser can read them.
 - "Erase everything" in Profile deletes all of it.
-- Only [Find Care](#9-find-care) talks to other services. Like any website, those services and the web host can see your internet address.
+- Only [Find Care](#12-find-care) talks to other services. Like any website, those services and the web host can see your internet address.
 - There are no cookies, analytics, ads or fonts loaded from elsewhere.
 
-## 16. Tests and accessibility
+## 19. Tests and accessibility
 
 `npm test` covers:
 
@@ -532,7 +854,7 @@ Fill in **Profile**, and the card is ready to share, save as a picture or print.
 
 Diagnex also supports reduced motion and Windows high-contrast mode. It has not yet been tested with a real screen reader.
 
-## 17. Limits
+## 20. Limits
 
 - English only, for people aged 12 and over.
 - It covers common conditions and some dangerous ones. If something is missing from the list, that means nothing.
@@ -541,7 +863,7 @@ Diagnex also supports reduced motion and Windows high-contrast mode. It has not 
 - Emergency numbers are built in for India, the United Kingdom, the United States and the European Union. Elsewhere it says "your local emergency number".
 - OpenStreetMap is kept by volunteers. Phone numbers and opening hours can be missing or out of date.
 
-## 18. Contributing
+## 21. Contributing
 
 Bug reports and pull requests are welcome.
 
@@ -550,12 +872,31 @@ Bug reports and pull requests are welcome.
 - **Never weaken a danger rule** without a source that supports it.
 - Run `npm test` before you open a pull request.
 
-## 19. License
+## 22. License
 
 [Eclipse Public License 2.0](LICENSE).
 
 Medical content follows pages of [nhs.uk](https://www.nhs.uk/conditions/), published under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The bundled fonts use the SIL Open Font License.
 
-## 20. Medical disclaimer
+## 23. Medical disclaimer
 
 Diagnex gives general information only. It is not a medical device, it has not been clinically validated, and it does not diagnose. Neither the NHS nor the Royal College of Physicians has reviewed it. Do not delay getting help because of something you read here. If you are worried, ask a doctor, whatever the app says. In an emergency, call your local emergency number.
+
+## 24. References
+
+Studies were found through [PubMed](https://pubmed.ncbi.nlm.nih.gov/). The figures quoted above come from their abstracts.
+
+1. Semigran HL, Linder JA, Gidengil C, Mehrotra A. Evaluation of symptom checkers for self diagnosis and triage: audit study. *BMJ*. 2015;351:h3480. [doi:10.1136/bmj.h3480](https://doi.org/10.1136/bmj.h3480)
+2. Chambers D, Cantrell AJ, Johnson M, et al. Digital and online symptom checkers and health assessment/triage services for urgent health problems: systematic review. *BMJ Open*. 2019;9(8):e027743. [doi:10.1136/bmjopen-2018-027743](https://doi.org/10.1136/bmjopen-2018-027743)
+3. Schmieding ML, Kopka M, Schmidt K, et al. Triage accuracy of symptom checker apps: 5-year follow-up evaluation. *J Med Internet Res*. 2022;24(5):e31810. [doi:10.2196/31810](https://doi.org/10.2196/31810)
+4. Wallace W, Chan C, Chidambaram S, et al. The diagnostic and triage accuracy of digital and online symptom checker tools: a systematic review. *NPJ Digit Med*. 2022;5(1):118. [doi:10.1038/s41746-022-00667-w](https://doi.org/10.1038/s41746-022-00667-w)
+5. Fraser HSF, Cohan G, Koehler C, et al. Evaluation of diagnostic and triage accuracy and usability of a symptom checker in an emergency department: observational study. *JMIR Mhealth Uhealth*. 2022;10(9):e38364. [doi:10.2196/38364](https://doi.org/10.2196/38364)
+6. Smith GB, Prytherch DR, Meredith P, Schmidt PE, Featherstone PI. The ability of the National Early Warning Score (NEWS) to discriminate patients at risk of early cardiac arrest, unanticipated intensive care unit admission, and death. *Resuscitation*. 2013;84(4):465-70. [doi:10.1016/j.resuscitation.2012.12.016](https://doi.org/10.1016/j.resuscitation.2012.12.016)
+7. Chapman WW, Bridewell W, Hanbury P, Cooper GF, Buchanan BG. A simple algorithm for identifying negated findings and diseases in discharge summaries. *J Biomed Inform*. 2001;34(5):301-10. [doi:10.1006/jbin.2001.1029](https://doi.org/10.1006/jbin.2001.1029)
+8. Wiles MD, Duffy A, Neill K. The numerical translation of verbal probability expressions by patients and clinicians in the context of peri-operative risk communication. *Anaesthesia*. 2020;75 Suppl 1:e39-e45. [doi:10.1111/anae.14871](https://doi.org/10.1111/anae.14871)
+9. Shou Y, Lee LH, Yeo JE, Smithson M. Communicating certainty via verbal probability phrases: comparing health contexts with no context. *BMC Prim Care*. 2025;26(1):14. [doi:10.1186/s12875-024-02687-9](https://doi.org/10.1186/s12875-024-02687-9)
+10. Grundy Q, Chiu K, Held F, et al. Data sharing practices of medicines related apps and the mobile ecosystem: traffic, content, and network analysis. *BMJ*. 2019;364:l920. [doi:10.1136/bmj.l920](https://doi.org/10.1136/bmj.l920)
+11. Tangari G, Ikram M, Ijaz K, Kaafar MA, Berkovsky S. Mobile health and privacy: cross sectional study. *BMJ*. 2021;373:n1248. [doi:10.1136/bmj.n1248](https://doi.org/10.1136/bmj.n1248)
+12. McMullan RD, Berle D, Arnáez S, Starcevic V. The relationships between health anxiety, online health information seeking, and cyberchondria: systematic review and meta-analysis. *J Affect Disord*. 2019;245:270-278. [doi:10.1016/j.jad.2018.11.037](https://doi.org/10.1016/j.jad.2018.11.037)
+
+**Medical sources.** [NHS Health A to Z](https://www.nhs.uk/conditions/), and the Royal College of Physicians' [National Early Warning Score 2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/). Each rule and condition above links to its own page.
