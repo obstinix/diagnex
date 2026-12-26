@@ -27,7 +27,7 @@ await shot('og', 1200, 630, `<style>@font-face{font-family:C;src:url(${font('@fo
   <div style="position:relative;height:630px;padding:76px 84px;overflow:hidden;background:linear-gradient(135deg,#FFF0F3,#FFF8F0 50%,#F0F4FF);font-family:J;color:#1A1A1A">
   <div style="position:absolute;right:-120px;top:-160px;width:760px;height:760px;background:radial-gradient(circle,#FADADD,transparent 70%);opacity:.7"></div>
   <div style="position:absolute;right:104px;top:138px;width:340px">${mark(LIGHT)}</div>
-  <div style="display:flex;align-items:center;gap:16px;font:700 48px C"><div style="width:52px">${mark(LIGHT)}</div>Diagnex</div>
-  <div style="margin-top:58px;font:700 88px/1.08 C">Know what your<br><span style="padding-left:34px">body is</span><br><span style="padding-left:68px">telling you.</span></div>
-  <div style="margin-top:36px;font-size:25px;color:#5E5558">A private symptom checker. Your check stays on your device.</div></div>`);
+  <div style="display:flex;align-items:center;gap:16px;font:700 48px C;position:relative"><div style="width:52px">${mark(LIGHT)}</div>Diagnex</div>
+  <div style="position:relative;margin-top:58px;font:700 88px/1.08 C">Know what your<br><span style="padding-left:34px">body is</span><br><span style="padding-left:68px">telling you.</span></div>
+  <div style="position:relative;margin-top:36px;font-size:25px;color:#5E5558">A private symptom checker. Your check stays on your device.</div></div>`);
 await browser.close();
