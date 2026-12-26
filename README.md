@@ -1,83 +1,560 @@
+<div align="center">
+
+<img src="assets/logo/diagnex-light.svg" alt="The Diagnex logo: two petals forming a heart" width="88">
+
 # Diagnex
 
-<img src="assets/logo/diagnex-light.svg" alt="" width="56">
+**Know what your body is telling you.**
 
-Diagnex answers one question about symptoms: how soon should this be seen? It looks for danger signs, asks a few questions, and shows common conditions that fit. It runs entirely in the browser.
+A private symptom checker that runs entirely in the browser.<br>
+It looks for danger signs first, then shows how soon to get help and which conditions fit.
 
-[Open Diagnex](https://diagnex.pages.dev/) | [Demo video](https://github.com/obstinix/diagnex/releases/download/v2.0.0/diagnex-demo.mp4)
+[![Live demo](https://img.shields.io/badge/Live_demo-diagnex.pages.dev-E85A5A?style=flat-square)](https://diagnex.pages.dev/)
+[![CI](https://img.shields.io/github/actions/workflow/status/obstinix/diagnex/ci.yml?branch=main&style=flat-square&label=tests)](https://github.com/obstinix/diagnex/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-EPL--2.0-B93037?style=flat-square)](LICENSE)
+[![React](https://img.shields.io/badge/React-19-1A1A1A?style=flat-square&logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-1A1A1A?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
+[![Ionic](https://img.shields.io/badge/Ionic-8-1A1A1A?style=flat-square&logo=ionic)](https://ionicframework.com)
 
-> **Diagnex is not a medical device and has not been tested on patients.** It gives general information and does not replace a doctor. In an emergency, call your local emergency number.
+**[Try it](https://diagnex.pages.dev/)** · **[Report a bug](https://github.com/obstinix/diagnex/issues/new)** · **[How the engine works](#6-how-the-engine-works)**
 
-![A result: make an appointment with a doctor](assets/screenshots/result.png)
+<img src="assets/screenshots/demo.webp" alt="A short recording: a headache is described, questions are answered and a result appears. Then chest pain is typed and an emergency warning appears at once." width="900">
 
-## What it does
+</div>
 
-- **Reads plain English**, including what you do *not* have: "throbbing headache, no fever". It shows what it understood, and you can correct it.
-- **Checks danger signs first.** 41 rules, such as chest pain with sweating, override everything else and appear while you type.
-- **Takes readings**: temperature in Celsius or Fahrenheit, pulse and oxygen level.
-- **Asks up to six questions** that matter most for what you described.
-- **Explains itself.** Each condition lists the signs that fit, the ones not mentioned and the ones you denied, with a link to its source. There are no percentages.
-- **Says when it does not know.**
-- **Finds care nearby** in OpenStreetMap, by location or by place name.
-- **Makes a summary** to copy, print or save for a doctor.
-- **Works offline** after the first visit.
+> [!IMPORTANT]
+> Diagnex is not a medical device and has not been tested on patients. It gives general information and does not replace a doctor. In an emergency, call your local emergency number.
 
-## How a result is made
+---
+
+## Contents
+
+1. [Overview](#1-overview)
+2. [Why it exists](#2-why-it-exists)
+3. [Features](#3-features)
+4. [Conditions by body system](#4-conditions-by-body-system)
+   - [Nose, throat, ears and lungs](#41-nose-throat-ears-and-lungs)
+   - [Heart and circulation](#42-heart-and-circulation)
+   - [Head and nerves](#43-head-and-nerves)
+   - [Mind and sleep](#44-mind-and-sleep)
+   - [Stomach, bowels and liver](#45-stomach-bowels-and-liver)
+   - [Kidneys, bladder and periods](#46-kidneys-bladder-and-periods)
+   - [Hormones, fluids and heat](#47-hormones-fluids-and-heat)
+   - [Infections with fever or rash](#48-infections-with-fever-or-rash)
+   - [Skin and eyes](#49-skin-and-eyes)
+   - [Back, joints and muscles](#410-back-joints-and-muscles)
+5. [Readings](#5-readings)
+6. [How the engine works](#6-how-the-engine-works)
+7. [Danger rules](#7-danger-rules)
+8. [PDF report](#8-pdf-report)
+9. [Find Care](#9-find-care)
+10. [Architecture](#10-architecture)
+11. [Tech stack](#11-tech-stack)
+12. [Getting started](#12-getting-started)
+13. [Project structure](#13-project-structure)
+14. [Using the app](#14-using-the-app)
+15. [Privacy](#15-privacy)
+16. [Tests and accessibility](#16-tests-and-accessibility)
+17. [Limits](#17-limits)
+18. [Contributing](#18-contributing)
+19. [License](#19-license)
+20. [Medical disclaimer](#20-medical-disclaimer)
+
+---
+
+## 1. Overview
+
+Diagnex answers one question about symptoms: **how soon should this be seen?** You describe what you feel in plain English, tap it, or point to it on a body map. The answer is one of four levels, from "monitor at home" to "get emergency help now", or an honest "not enough information".
+
+It works in two separate steps. First, 41 fixed danger rules look for combinations that need help now or today. Only then are the symptoms compared with 62 conditions. Every rule and every condition links to the page it is based on.
+
+There is no server, no account, no analytics and no AI. The whole engine is about 440 lines of TypeScript that anybody can read.
+
+<img src="assets/screenshots/landing.webp" alt="The landing page, with the headline Know what your body is telling you and a sample result" width="900">
+
+## 2. Why it exists
+
+Searching the web for a symptom often leads to a page about the worst case, or to a tool that wants an account and sends what you type to a server. Diagnex was built around four choices:
+
+| Choice | What it means here |
+|---|---|
+| **Urgency before names** | The first thing on a result is how soon to get help. Condition names come after it. |
+| **Danger signs are rules, not scores** | A danger rule cannot be outweighed by anything else on the page. |
+| **No made-up numbers** | A condition "fits well" or "fits in part". There is no percentage, because nobody could calculate one from a short list of symptoms. |
+| **Nothing leaves the device during a check** | It also works without a connection after the first visit. |
+
+## 3. Features
+
+| Feature | What it does |
+|---|---|
+| **Plain English input** | Understands 116 symptoms and everyday words for them, including what you do *not* have: "throbbing headache, no fever". It shows what it understood, and you can correct it. |
+| **Body map** | Tap an area of a front or back view to see its symptoms. The chips and a search do the same job. |
+| **Instant danger warnings** | Appear while you type, with your country's emergency number or a crisis helpline. No animation delays them. |
+| **Readings** | Temperature in °C or °F, resting pulse and oxygen level, coloured by published limits. |
+| **Follow-up questions** | Up to six, danger signs first. Each answer can change the result. |
+| **Explained results** | Every condition lists the signs you have, the typical ones you did not mention, and the ones you denied. |
+| **Charts** | How closely each condition fits, which parts of the body your symptoms belong to, and the urgency level. |
+| **PDF report** | One click, made on the device, for you or your doctor. |
+| **Find Care** | Hospitals, clinics, doctors and pharmacies on a map with matching cards. |
+| **History** | Saved checks on a timeline. Compare any two, and see temperature, pulse and oxygen over time. |
+| **Emergency card** | Blood type, allergies, medicines and a contact, to share, save as a picture or print. |
+| **Guide** | A small assistant that explains the app and passes symptoms to the check. It follows fixed rules and is not an AI. |
+| **Works offline** | Everything except Find Care, including the PDF. |
+
+<img src="assets/screenshots/phones.webp" alt="Four phone screens: a danger warning while typing, an emergency result with a call button, a calmer result, and the guide" width="900">
+
+## 4. Conditions by body system
+
+Diagnex compares symptoms with 62 conditions. The tables below come from [`conditions.ts`](src/engine/conditions.ts) and show up to five of the strongest signs for each. "Usual care" is what the condition normally calls for. A danger rule can always ask for more.
+
+Heart attack, stroke, meningitis, sepsis, a blood clot in the lungs and other emergencies are not in this list on purpose. They are handled by the [danger rules](#7-danger-rules), which do not wait for a match.
+
+### 4.1 Nose, throat, ears and lungs
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Common cold** | runny or blocked nose, sore throat, sneezing, cough | At home | [NHS](https://www.nhs.uk/conditions/common-cold/) |
+| **Flu** | high temperature, aching muscles, tiredness, headache, cough | At home | [NHS](https://www.nhs.uk/conditions/flu/) |
+| **COVID-19** | loss of smell or taste, high temperature, cough, tiredness, aching muscles | At home | [NHS](https://www.nhs.uk/conditions/covid-19/) |
+| **Hay fever** | sneezing, itchy, watering eyes, runny or blocked nose | At home | [NHS](https://www.nhs.uk/conditions/hay-fever/) |
+| **Sinusitis** | pain or pressure in the cheeks or forehead, runny or blocked nose, headache, loss of smell or taste | At home | [NHS](https://www.nhs.uk/conditions/sinusitis-sinus-infection/) |
+| **Tonsillitis** | sore throat, white spots at the back of the throat, high temperature, swollen glands | See a doctor soon | [NHS](https://www.nhs.uk/conditions/tonsillitis/) |
+| **A sore throat by itself** | sore throat | At home | [NHS](https://www.nhs.uk/symptoms/sore-throat/) |
+| **A cough by itself** | cough | At home | [NHS](https://www.nhs.uk/symptoms/cough/) |
+| **Ear infection** | earache, dulled hearing, or fluid from the ear | At home | [NHS](https://www.nhs.uk/conditions/ear-infections/) |
+| **Chest infection** | cough, coughing up phlegm, high temperature, shortness of breath | See a doctor soon | [NHS](https://www.nhs.uk/conditions/chest-infection/) |
+| **Pneumonia** | cough, shortness of breath, high temperature, chest pain, pain that is worse when breathing in | Seek care today | [NHS](https://www.nhs.uk/conditions/pneumonia/) |
+| **Asthma** | wheezing, shortness of breath, cough | See a doctor soon | [NHS](https://www.nhs.uk/conditions/asthma/) |
+| **COPD** | shortness of breath, coughing up phlegm, cough | See a doctor soon | [NHS](https://www.nhs.uk/conditions/chronic-obstructive-pulmonary-disease-copd/) |
+| **Tuberculosis (TB)** | cough, night sweats, weight loss without trying, coughing up blood | See a doctor soon | [NHS](https://www.nhs.uk/conditions/tuberculosis-tb/) |
+
+### 4.2 Heart and circulation
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Angina** | chest pain, brought on by activity and eased by rest | Seek care today | [NHS](https://www.nhs.uk/conditions/angina/) |
+| **Blood clot in the leg (DVT)** | pain and swelling in one leg, hot, painful, swollen skin | Seek care today | [NHS](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/) |
+| **Iron deficiency anaemia** | tiredness, pale skin, shortness of breath, heavy periods | See a doctor soon | [NHS](https://www.nhs.uk/conditions/iron-deficiency-anaemia/) |
+
+### 4.3 Head and nerves
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Tension headache** | headache, pressure on both sides of the head | At home | [NHS](https://www.nhs.uk/conditions/tension-headaches/) |
+| **Migraine** | headache, throbbing pain on one side of the head, feeling sick, light hurts the eyes, zigzag lines or flashing lights | See a doctor soon | [NHS](https://www.nhs.uk/conditions/migraine/) |
+| **Cluster headache** | severe pain around one eye, headache, itchy, watering eyes, red or sticky eyes | See a doctor soon | [NHS](https://www.nhs.uk/conditions/cluster-headaches/) |
+| **Vertigo** | dizziness or the room spinning | See a doctor soon | [NHS](https://www.nhs.uk/conditions/vertigo/) |
+| **Carpal tunnel syndrome** | tingling or numb fingers, weak thumb or grip | At home | [NHS](https://www.nhs.uk/conditions/carpal-tunnel-syndrome/) |
+| **Sciatica** | pain shooting down one leg | At home | [NHS](https://www.nhs.uk/conditions/sciatica/) |
+
+### 4.4 Mind and sleep
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Depression** | low mood or loss of interest, tiredness, trouble sleeping | See a doctor soon | [NHS](https://www.nhs.uk/mental-health/conditions/depression-in-adults/symptoms/) |
+| **Generalised anxiety** | worry that is hard to control, trouble sleeping | See a doctor soon | [NHS](https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder-gad/) |
+| **Panic attack** | sudden attacks of fear, racing or fluttering heart, sudden sweating | See a doctor soon | [NHS](https://www.nhs.uk/mental-health/conditions/panic-disorder/) |
+| **Insomnia** | trouble sleeping, tiredness | At home | [NHS](https://www.nhs.uk/conditions/insomnia/) |
+
+### 4.5 Stomach, bowels and liver
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Stomach bug or food poisoning** | diarrhoea, being sick | At home | [NHS](https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/) |
+| **Heartburn and acid reflux** | burning feeling rising in the chest, worse after eating | At home | [NHS](https://www.nhs.uk/conditions/heartburn-and-acid-reflux/) |
+| **Irritable bowel syndrome (IBS)** | tummy pain, bloating, diarrhoea, constipation | See a doctor soon | [NHS](https://www.nhs.uk/conditions/irritable-bowel-syndrome-ibs/symptoms/) |
+| **Constipation** | constipation | At home | [NHS](https://www.nhs.uk/conditions/constipation/) |
+| **Piles (haemorrhoids)** | itchy bottom, or lumps around it, blood in poo | At home | [NHS](https://www.nhs.uk/conditions/piles-haemorrhoids/) |
+| **Gallstones** | pain in the upper right of the tummy, tummy pain | See a doctor soon | [NHS](https://www.nhs.uk/conditions/gallstones/) |
+| **Appendicitis** | pain moving to the lower right of the tummy, tummy pain, loss of appetite | Seek care today | [NHS](https://www.nhs.uk/conditions/appendicitis/) |
+| **Hepatitis** | yellow skin or eyes, dark, strong pee | Seek care today | [NHS](https://www.nhs.uk/conditions/hepatitis/) |
+
+### 4.6 Kidneys, bladder and periods
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Urinary tract infection (UTI)** | pain or burning when peeing, peeing more often, dark, strong pee | See a doctor soon | [NHS](https://www.nhs.uk/conditions/urinary-tract-infections-utis/) |
+| **Kidney infection** | pain in the side or back under the ribs, high temperature, shivering or chills, pain or burning when peeing | Seek care today | [NHS](https://www.nhs.uk/conditions/kidney-infection/) |
+| **Kidney stones** | pain in the side or back under the ribs, blood in pee | Seek care today | [NHS](https://www.nhs.uk/conditions/kidney-stones/) |
+| **Period pain** | cramps around a period, tummy pain | At home | [NHS](https://www.nhs.uk/symptoms/period-pain/) |
+| **Endometriosis** | cramps around a period, heavy periods | See a doctor soon | [NHS](https://www.nhs.uk/conditions/endometriosis/) |
+| **Menopause or perimenopause** | hot flushes, periods changed or stopped | See a doctor soon | [NHS](https://www.nhs.uk/conditions/menopause-and-perimenopause/symptoms/) |
+
+### 4.7 Hormones, fluids and heat
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Diabetes** | unusual thirst, peeing more often, tiredness, weight loss without trying | See a doctor soon | [NHS](https://www.nhs.uk/conditions/type-2-diabetes/symptoms/) |
+| **Underactive thyroid** | tiredness, weight gain, feeling the cold | See a doctor soon | [NHS](https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/) |
+| **Overactive thyroid** | weight loss without trying, feeling the heat, racing or fluttering heart, trembling hands | See a doctor soon | [NHS](https://www.nhs.uk/conditions/overactive-thyroid-hyperthyroidism/symptoms/) |
+| **Dehydration** | unusual thirst, dark, strong pee | At home | [NHS](https://www.nhs.uk/conditions/dehydration/) |
+| **Heat exhaustion** | got very hot, or exercised in heat, dizziness or the room spinning, headache, feeling sick, sudden sweating | At home | [NHS](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) |
+
+### 4.8 Infections with fever or rash
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Malaria** | travel to a tropical area, high temperature, shivering or chills | Seek care today | [NHS](https://www.nhs.uk/conditions/malaria/) |
+| **Dengue** | travel to a tropical area, high temperature, headache, aching muscles, painful joints | Seek care today | [NHS](https://www.nhs.uk/conditions/dengue/) |
+| **Typhoid fever** | travel to a tropical area, high temperature, tummy pain, constipation | Seek care today | [NHS](https://www.nhs.uk/conditions/typhoid-fever/) |
+| **Measles** | rash, high temperature, red or sticky eyes, runny or blocked nose, cough | Seek care today | [NHS](https://www.nhs.uk/conditions/measles/) |
+| **Chickenpox** | blisters, rash, itching | See a doctor soon | [NHS](https://www.nhs.uk/conditions/chickenpox/) |
+| **Shingles** | painful rash on one side of the body, rash, blisters | Seek care today | [NHS](https://www.nhs.uk/conditions/shingles/) |
+
+### 4.9 Skin and eyes
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Atopic eczema** | itching, dry, cracked skin | See a doctor soon | [NHS](https://www.nhs.uk/conditions/atopic-eczema/) |
+| **Contact dermatitis** | started after touching something, itching, blisters, dry, cracked skin | At home | [NHS](https://www.nhs.uk/conditions/contact-dermatitis/symptoms/) |
+| **Psoriasis** | raised patches with scales, dry, cracked skin | See a doctor soon | [NHS](https://www.nhs.uk/conditions/psoriasis/) |
+| **Hives** | raised, itchy welts, itching | At home | [NHS](https://www.nhs.uk/conditions/hives/) |
+| **Scabies** | itching that is worse at night, itching, rash | See a doctor soon | [NHS](https://www.nhs.uk/conditions/scabies/) |
+| **Cellulitis** | hot, painful, swollen skin | Seek care today | [NHS](https://www.nhs.uk/conditions/cellulitis/) |
+| **Conjunctivitis** | red or sticky eyes, itchy, watering eyes | At home | [NHS](https://www.nhs.uk/conditions/conjunctivitis/) |
+
+### 4.10 Back, joints and muscles
+
+| Condition | Main signs it looks for | Usual care | Source |
+|---|---|---|---|
+| **Back pain** | back pain | At home | [NHS](https://www.nhs.uk/conditions/back-pain/) |
+| **Gout** | sudden severe pain in one joint, often the big toe, hot, swollen joint, painful joints | See a doctor soon | [NHS](https://www.nhs.uk/conditions/gout/) |
+| **Osteoarthritis** | painful joints, stiff joints | See a doctor soon | [NHS](https://www.nhs.uk/conditions/osteoarthritis/symptoms/) |
+
+## 5. Readings
+
+Readings are optional. They count as facts: a thermometer beats "I feel hot", in both directions.
+
+| Reading | Accepted | Usual range | Seek care today | Emergency |
+|---|---|---|---|---|
+| **Temperature** | 30 to 43 °C, or 86 to 109 °F | 36.1 to 37.9 °C | 39.1 °C or more | 35 °C or less |
+| **Resting pulse** | 20 to 250 per minute | 51 to 90 | 111 to 130 | 40 or less, 131 or more |
+| **Oxygen level** | 50 to 100% | 96% or more | 92 to 94% | 91% or less |
+
+Values between these are shown as "slightly outside". A temperature of 38 °C or more counts as the symptom "high temperature". The limits follow the Royal College of Physicians' [National Early Warning Score 2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/).
+
+## 6. How the engine works
 
 ```mermaid
 flowchart TD
-  T[Your words] --> S[Symptoms, each yes or no]
-  Q[Questions and readings] --> S
-  S --> R{Danger rules}
-  R -- emergency --> E[Get help now]
-  R -- today --> D[Advice today]
-  R -- none --> C[Compare with conditions]
-  C --> A[Appointment, home care, or not enough information]
+  T["Your words"] --> S["Symptoms, each yes or no"]
+  B["Chips, body map, questions"] --> S
+  V["Temperature, pulse, oxygen"] --> S
+  S --> R{"41 danger rules"}
+  V --> R
+  R -- "emergency" --> E["Get Emergency Help Now"]
+  R -- "today" --> D["Seek Care Today"]
+  R -- "none" --> C["Compare with 62 conditions"]
+  C --> D
+  C --> A["See a Doctor Soon"]
+  C --> H["Monitor at Home"]
+  S -- "no symptoms" --> U["Not Enough Information"]
 ```
 
-A condition is shown only if its defining signs are present. Typical signs count more than possible ones, and a typical sign you deny, or a symptom the condition does not explain, counts against it.
+**1. Reading.** Each symptom has a set of everyday phrases. "No fever or cough" marks both as absent. "But", a full stop or a comma ends the reach of a "no". If a text says both yes and no, yes wins, because missing a symptom is worse.
 
-| File | Contents |
+**2. Danger rules.** All 41 are checked before anything else. If one fires, it sets the level.
+
+**3. Matching.** Each condition has signs with a strength, and some signs it cannot do without.
+
+| Step | Rule |
 |---|---|
-| `src/engine/symptoms.ts` | Symptoms, everyday words for them, and the questions |
-| `src/engine/rules.ts` | Danger rules with sources |
-| `src/engine/conditions.ts` | 62 conditions with their signs and sources |
-| `src/engine/index.ts` | Reading text, matching, and choosing questions |
-| `src/care.ts` | OpenStreetMap search |
+| Must have | At least one sign from each required group, or the condition is not considered |
+| Adds | The strength of every sign you have |
+| Subtracts | 0.8 of the strength of every typical sign you said no to |
+| Also subtracts | 0.6 for each of your symptoms the condition does not explain |
+| **Fits well** | At least 80% of the typical pattern, enough evidence, and at most one unexplained symptom |
+| **Fits in part** | At least 40% of the typical pattern |
+| Shown | At most five, and only those reasonably close to the best |
 
-## Medical sources
+**4. Level.** Without a danger rule, the level comes from the best match and any others that fit well. Symptoms that last longer than three weeks, or weight loss without trying, are never "monitor at home". Symptoms that match nothing lead to "see a doctor soon", not to reassurance.
 
-Conditions and most rules follow pages of [nhs.uk](https://www.nhs.uk/conditions/), published under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The limits for pulse, temperature and oxygen come from the Royal College of Physicians' [National Early Warning Score 2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/). Neither organisation has reviewed this project.
+**5. Your own rating.** A pain level of 8 or more, or "severe", can raise the advice by one step, up to "seek care today". It never lowers it. This is done in [`adapter.ts`](src/adapter.ts), outside the engine.
 
-`npm run sources` downloads each page and reports any sign that the page does not mention. How strongly a sign counts is a judgement made for this project, not a published figure.
+**6. Questions.** Danger signs related to what you mentioned come first. The rest are the signs that best separate the likely conditions.
 
-## Privacy
+If the engine ever fails, the page says that it has no answer. It never falls back to a reassuring level.
 
-The check sends nothing. Your details and saved checks stay in the browser's storage, and one button erases them. Find care sends your position, rounded to about 1 km, to an Overpass server, or the place you type to Nominatim. The page says so before you press the button.
+> How strongly a sign counts is a judgement made for this project. It is not a published figure, and no accuracy is claimed.
 
-## Run and test it
+<img src="assets/screenshots/result.webp" alt="A result: See a Doctor Soon, with readings and charts" width="900">
 
-You need Node.js 24 or later.
+## 7. Danger rules
+
+19 rules lead to "Get Emergency Help Now" and 22 to "Seek Care Today". This is the text people see.
+
+### Emergency
+
+| Danger sign | Source |
+|---|---|
+| Chest pain with sweating, sickness, faintness or breathlessness, or pain that spreads or feels like squeezing, can be a heart attack. | [NHS](https://www.nhs.uk/symptoms/chest-pain/) |
+| A dropped face, weakness on one side, slurred speech or sudden loss of vision can be a stroke, even if it has stopped. | [NHS](https://www.nhs.uk/conditions/stroke/symptoms/) |
+| Severe difficulty breathing needs help now. | [NHS](https://www.nhs.uk/symptoms/shortness-of-breath/) |
+| Blue, grey or very pale lips or skin mean the body may be short of oxygen. | [NHS](https://www.nhs.uk/conditions/sepsis/) |
+| Swelling of the lips, tongue or throat, or a rash with trouble breathing, can be a severe allergic reaction. | [NHS](https://www.nhs.uk/conditions/anaphylaxis/) |
+| A rash that does not fade under a glass, or a stiff neck with a high temperature or headache, can be meningitis or sepsis. | [NHS](https://www.nhs.uk/conditions/meningitis/) |
+| New confusion or being very hard to wake needs help now. | [NHS](https://www.nhs.uk/conditions/sepsis/) |
+| A fit needs emergency care, unless it is known epilepsy with a care plan. | [NHS](https://www.nhs.uk/symptoms/headaches/) |
+| A sudden, extremely painful headache, or a headache with loss of vision or after a head injury, must be checked at once. | [NHS](https://www.nhs.uk/symptoms/headaches/) |
+| Sudden breathlessness with a swollen, painful leg, fainting or a racing heart can be a blood clot in the lungs. | [NHS](https://www.nhs.uk/conditions/pulmonary-embolism/) |
+| Numbness around the genitals, loss of bladder or bowel control, or weakness in both legs can mean pressure on the nerves of the spine. | [NHS](https://www.nhs.uk/conditions/back-pain/) |
+| Vomiting blood, or black and sticky poo, can mean bleeding inside. | [NHS](https://www.nhs.uk/symptoms/stomach-ache/) |
+| Sudden, severe tummy pain needs emergency care. | [NHS](https://www.nhs.uk/symptoms/stomach-ache/) |
+| Tummy pain or bleeding with faintness or shoulder pain in pregnancy can be an ectopic pregnancy. | [NHS](https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/) |
+| A very high temperature, confusion, or fast breathing after heat can be heatstroke. | [NHS](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) |
+| A racing or fluttering heart with chest pain, breathlessness or faintness needs emergency care. | [NHS](https://www.nhs.uk/symptoms/heart-palpitations/) |
+| An oxygen level of 91% or less is dangerously low. If the reading looks wrong, warm your finger and measure again. | [NEWS2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/) |
+| A resting pulse of 131 or more, or 40 or less, needs an urgent check. | [NEWS2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/) |
+| A body temperature of 35°C or less is hypothermia, or a sign of severe infection. | [NEWS2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/) |
+
+### Today
+
+<details>
+<summary>Show the 22 rules for the same day</summary>
+
+| Danger sign | Source |
+|---|---|
+| New chest pain should be checked today, even when it is mild. If it does not go away, call an ambulance. | [NHS](https://www.nhs.uk/symptoms/chest-pain/) |
+| Coughing up blood needs an urgent check. | [NHS](https://www.nhs.uk/symptoms/cough/) |
+| Being more short of breath than usual needs a check today. | [NHS](https://www.nhs.uk/symptoms/shortness-of-breath/) |
+| Pain and swelling in one leg can be a blood clot. | [NHS](https://www.nhs.uk/conditions/deep-vein-thrombosis-dvt/) |
+| A headache with vomiting or eye problems needs a check today. | [NHS](https://www.nhs.uk/symptoms/headaches/) |
+| Sudden changes in vision need a check today. If sight is suddenly lost, call an ambulance. | [NHS](https://www.nhs.uk/conditions/stroke/symptoms/) |
+| Fainting without a clear reason needs a check. | [NHS](https://www.nhs.uk/symptoms/heart-palpitations/) |
+| Tummy pain that moves to the lower right can be appendicitis. It gets worse quickly. | [NHS](https://www.nhs.uk/conditions/appendicitis/) |
+| Bloody diarrhoea, or blood in poo with tummy pain, needs a check today. | [NHS](https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/) |
+| If you cannot keep fluids down, you can become seriously dehydrated. | [NHS](https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/) |
+| Vomiting for more than 2 days, or diarrhoea for more than 7, needs a check. | [NHS](https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/) |
+| Yellow skin or eyes needs a check today. | [NHS](https://www.nhs.uk/conditions/hepatitis/) |
+| Pain under the ribs at the side or back with a high temperature or shivering can be a kidney infection. | [NHS](https://www.nhs.uk/conditions/kidney-infection/) |
+| Not being able to pee needs a check today. | [NHS](https://www.nhs.uk/conditions/kidney-infection/) |
+| In pregnancy, tummy pain, bleeding, a high temperature or a urine infection should be checked today. | [NHS](https://www.nhs.uk/symptoms/stomach-ache/) |
+| A high temperature after travel to a tropical area must be tested for malaria the same day. | [NHS](https://www.nhs.uk/conditions/malaria/) |
+| A high temperature that lasts more than 3 days, or is very high, needs advice. | [NHS](https://www.nhs.uk/symptoms/fever-in-adults/) |
+| Red eyes with changes in vision or strong sensitivity to light need a check today. | [NHS](https://www.nhs.uk/conditions/conjunctivitis/) |
+| Skin that is hot, painful and swollen can be a spreading infection. | [NHS](https://www.nhs.uk/conditions/cellulitis/) |
+| A painful rash on one side can be shingles. Medicine helps most in the first 3 days. | [NHS](https://www.nhs.uk/conditions/shingles/) |
+| An oxygen level of 92 to 94% is lower than expected. Ask for advice today, unless a doctor has set you a lower target. | [NEWS2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/) |
+| A resting pulse of 111 to 130 is fast. Rest for 10 minutes and measure again. If it stays fast, get advice today. | [NEWS2](https://www.rcp.ac.uk/improving-care/resources/national-early-warning-score-news-2/) |
+
+</details>
+
+### Thoughts of suicide or self-harm
+
+These open their own page: a crisis helpline and the emergency number, without charts or condition names. Helplines are built in for India, the United Kingdom and the United States. Everybody else gets a link to [findahelpline.com](https://findahelpline.com).
+
+## 8. PDF report
+
+<img src="assets/screenshots/report.webp" alt="The first two pages of a sample report" width="900">
+
+The report is drawn in the browser with jsPDF, using the app's own fonts. A short check fills three pages.
+
+| Part | Contents |
+|---|---|
+| **Header** | Date and time, urgency level with its reason, emergency number when it matters |
+| **Patient** | Name, age, sex at birth, blood type, allergies, medicines, long-term conditions, emergency contact |
+| **Symptoms** | Present, denied, how long, pain, and the person's own words |
+| **Readings** | Values and how they compare with the usual range |
+| **Charts** | Urgency level, and symptoms by part of the body |
+| **Conditions** | How well each fits, and why |
+| **For the visit** | What to do, danger signs to watch for, questions to ask the doctor |
+| **Sources** | Every page the result relies on, and the disclaimer |
+
+Text the fonts cannot draw, such as a name in Hindi, is drawn by the browser and placed in the report as a picture.
+
+## 9. Find Care
+
+<img src="assets/screenshots/care.webp" alt="Find Care: a map of Pune with pins, and cards with distance, opening hours and directions. The places are examples." width="900">
+
+*The places in this picture are examples.*
+
+1. Press "Use my location", or type a place.
+2. Diagnex looks within 5 km, then 15, then 40, until it finds enough.
+3. Pins and cards match: choose one and the other is highlighted.
+4. Cards show distance, phone number, opening hours and directions when OpenStreetMap has them.
+
+Nothing is sent until you press a button, and the page lists what goes where:
+
+| Service | Receives | When |
+|---|---|---|
+| `overpass-api.de`, then `overpass.private.coffee` if it does not answer | Your position, rounded to about 1 km | You search |
+| `nominatim.openstreetmap.org` | The place you typed | You press Search |
+| `tile.openstreetmap.org` | Which map area is shown | A result is shown |
+
+These are free public services with fair-use policies for [maps](https://operations.osmfoundation.org/policies/tiles/) and [searches](https://operations.osmfoundation.org/policies/nominatim/). They can be busy or refuse a request, and the page then says so. If you run your own copy with many visitors, use your own provider.
+
+## 10. Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    P["Pages"] --> X["session.tsx<br>the current check"]
+    X --> A["adapter.ts<br>levels, bars, radar"]
+    A --> E["engine/<br>reading, rules, matching"]
+    G["guide.ts"] --> E
+    P -. "when needed" .-> CH["Charts"]
+    P -. "when needed" .-> PDF["PDF report"]
+    P -. "when needed" .-> M["Map"]
+    P --> ST["store.ts<br>localStorage"]
+    SW["sw.js<br>offline copy"]
+  end
+  P -- "only in Find Care" --> OSM["OpenStreetMap services"]
+```
+
+- **The engine knows nothing about the screen.** It takes answers, readings and a person, and returns a result. The tests run it without a browser.
+- **The current check lives in memory.** It is gone when the tab closes, unless you save it.
+- **Charts, map and PDF code** load the first time they are needed. The main script is about 220 KB compressed.
+- **If a chart or the map fails**, only that part is replaced. The advice stays on the page.
+
+## 11. Tech stack
+
+| Part | Used for |
+|---|---|
+| [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org) | Interface and engine, in strict mode |
+| [Ionic React 8](https://ionicframework.com) | Tabs, page changes, slider and other controls |
+| [Vite](https://vite.dev) | Development and builds |
+| [Chart.js](https://www.chartjs.org) | Bars, radar and gauge |
+| [jsPDF](https://github.com/parallax/jsPDF) | PDF report |
+| [Leaflet](https://leafletjs.com) | Map |
+| [Playwright](https://playwright.dev), [axe-core](https://github.com/dequelabs/axe-core), Node's test runner | Tests |
+| [Cloudflare Pages](https://pages.cloudflare.com) | Hosting of static files |
+
+Every dependency is pinned to an exact version. Fonts are bundled: Cormorant Garamond, Plus Jakarta Sans and JetBrains Mono.
+
+| Colour | Value | Use |
+|---|---|---|
+| Coral | `#E85A5A` | Header, main buttons, logo |
+| Blush | `#FFF5F7` | Background |
+| Petal | `#FADADD` | Pills and soft areas |
+| Green, amber, orange, red | `#10B981` `#F59E0B` `#F97316` `#EF4444` | At home, doctor soon, today, emergency |
+
+## 12. Getting started
+
+You need [Node.js](https://nodejs.org) 22.23 or later. CI uses version 24.
 
 ```bash
-npm install
+git clone https://github.com/obstinix/diagnex.git
+cd diagnex
+npm ci
 npm run dev
 ```
 
+Vite prints the local address, usually `http://localhost:5173`. There are no environment variables or keys.
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run build` | Checks types and writes the site to `dist/` |
+| `npm run preview` | Serves that build locally, with offline support |
+| `npm test` | Runs unit and browser tests |
+| `npm run sources` | Downloads every source page and reports signs it does not mention |
+| `npm run icons` | Redraws the logo files and icons |
+
+Before the first `npm test`, install the test browser:
+
 ```bash
 npx playwright install chromium
-npm test
 ```
 
-The engine tests cover phrases, negation, every condition, the limits of every reading, and 20,000 random people. The browser tests cover the whole flow, saved and damaged data, offline use, the care search, accessibility (axe) and widths from 320 to 1280 px.
+**To deploy**, serve `dist/` from the root of a domain. On Cloudflare Pages the build command is `npm run build` and the output folder is `dist`. The addresses in [`public/_redirects`](public/_redirects) must all lead to the start page.
 
-## Limits
+## 13. Project structure
+
+```text
+diagnex/
+├── src/
+│   ├── engine/              Medical logic, without any interface
+│   │   ├── symptoms.ts      116 symptoms, everyday words and questions
+│   │   ├── rules.ts         41 danger rules with sources
+│   │   ├── conditions.ts    62 conditions with signs and sources
+│   │   └── index.ts         Reading, matching, levels and questions
+│   ├── adapter.ts           Turns engine results into levels, bars and charts
+│   ├── session.tsx          The check in progress
+│   ├── store.ts             Saved profile and history, also from older versions
+│   ├── guide.ts             Topics and danger handling of the guide
+│   ├── care.ts              OpenStreetMap searches
+│   ├── summary.ts           Plain text summary for copy and share
+│   ├── motion.ts            Card tilt and the reduced-motion check
+│   ├── sw.js                Offline copy
+│   ├── pages/               Landing, Home, Results, History, DoctorFinder, Profile, About
+│   ├── components/          Body map, chips, charts, map, guide, emergency card and more
+│   ├── report/              PDF report and its fonts
+│   └── theme/               Colours, layout and motion
+├── tests/                   Unit tests: engine, adapter, guide, README
+├── e2e/                     Browser tests
+├── scripts/                 Source checker, icons, PDF fonts
+├── public/                  Icons, manifest, 404 page
+└── assets/                  Logo and README pictures
+```
+
+## 14. Using the app
+
+### A check
+
+1. On **Home**, tap symptoms, point to them on the body map, or write a sentence. "You have" and "You do not have" show what was understood. Tap an entry to correct it.
+2. Enter your age. Sex at birth, duration, pain and readings are optional, and make the result more useful.
+3. Press **Analyze Symptoms** and answer the questions. "Not sure" is a fine answer.
+4. Read the level first, then the reasons.
+
+<img src="assets/screenshots/home.webp" alt="Home with the body map: the chest is selected and its symptoms are listed" width="900">
+
+### Saving and comparing
+
+The **+** button on Results saves, copies or shares a check. Nothing is saved unless you ask. In **History**, tick "Compare" on two checks to see which symptoms are new, gone or still there. Up to 50 checks are kept.
+
+<img src="assets/screenshots/history.webp" alt="History: a timeline of three checks, a comparison of two, and readings over time" width="900">
+
+### Emergency card
+
+Fill in **Profile**, and the card is ready to share, save as a picture or print.
+
+<img src="assets/screenshots/profile.webp" alt="Profile with an emergency card showing blood type, allergies, medicines and a contact" width="900">
+
+*All people in these pictures are invented.*
+
+## 15. Privacy
+
+- During a check, nothing you enter is sent anywhere.
+- Your profile and the checks you save stay in this browser's `localStorage`. They are not encrypted, so anyone who can use this browser can read them.
+- "Erase everything" in Profile deletes all of it.
+- Only [Find Care](#9-find-care) talks to other services. Like any website, those services and the web host can see your internet address.
+- There are no cookies, analytics, ads or fonts loaded from elsewhere.
+
+## 16. Tests and accessibility
+
+`npm test` covers:
+
+- **Engine:** phrases, negation, every condition, the limits of every reading, and 20,000 random people. For them, more symptoms must never mean less urgency.
+- **Honesty:** pain never lowers a level, a broken engine never gives one, bars agree with their words, and the numbers on the landing page and in this README are true.
+- **Browser:** the whole flow, danger warnings, helplines, damaged and old saved data, offline use, the PDF, the map, and keyboard-only use.
+- **Accessibility:** axe finds no violation on the tested screens, and nothing is wider than the screen from 320 to 1280 px.
+
+Diagnex also supports reduced motion and Windows high-contrast mode. It has not yet been tested with a real screen reader.
+
+## 17. Limits
 
 - English only, for people aged 12 and over.
 - It covers common conditions and some dangerous ones. If something is missing from the list, that means nothing.
-- It can misread a sentence. Check the list of symptoms it shows.
-- OpenStreetMap is kept by volunteers. Opening hours and phone numbers can be missing or out of date.
+- It can misread a sentence. Check what it understood.
+- It does not examine you, and it does not use your medical history in its reasoning. Medicines, allergies and long-term conditions appear only in the report and on the emergency card.
+- Emergency numbers are built in for India, the United Kingdom, the United States and the European Union. Elsewhere it says "your local emergency number".
+- OpenStreetMap is kept by volunteers. Phone numbers and opening hours can be missing or out of date.
 
-## Licence
+## 18. Contributing
 
-[Eclipse Public License 2.0](LICENSE)
+Bug reports and pull requests are welcome.
+
+- **A wrong or worrying result?** [Open an issue](https://github.com/obstinix/diagnex/issues/new) with the words you typed and what you expected. Please leave out personal details.
+- **Changing medical content?** Link the source, follow its wording, add a test, and run `npm run sources`.
+- **Never weaken a danger rule** without a source that supports it.
+- Run `npm test` before you open a pull request.
+
+## 19. License
+
+[Eclipse Public License 2.0](LICENSE).
+
+Medical content follows pages of [nhs.uk](https://www.nhs.uk/conditions/), published under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The bundled fonts use the SIL Open Font License.
+
+## 20. Medical disclaimer
+
+Diagnex gives general information only. It is not a medical device, it has not been clinically validated, and it does not diagnose. Neither the NHS nor the Royal College of Physicians has reviewed it. Do not delay getting help because of something you read here. If you are worried, ask a doctor, whatever the app says. In an emergency, call your local emergency number.
