@@ -19,7 +19,6 @@
     "@ionic/react": "8.8.4",
     "@ionic/react-router": "8.8.4",
     "chart.js": "4.5.1",
-    "diagnex": "file:../diagnex-old",
     "ionicons": "8.0.13",
     "jspdf": "4.2.1",
     "leaflet": "1.9.4",
