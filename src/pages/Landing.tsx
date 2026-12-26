@@ -64,7 +64,7 @@ const Landing: React.FC = () => {
             </div>
             
             <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '60px' }}>
-              <div data-tilt style={{ maxWidth: '340px', width: '100%', boxShadow: 'none' }} className="tilt-wrap"><div className="floating-card" role="group" aria-label="An example of a result, not yours" style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '24px', padding: '24px', boxShadow: '0 24px 48px rgba(232,90,90,0.15)', maxWidth: '340px', width: '100%' }}>
+              <div data-tilt style={{ maxWidth: '340px', width: '100%', boxShadow: 'none' }} className="tilt-wrap" role="group" tabIndex={0} aria-label="An example of a result, not yours. Drag it, or use the arrow keys, to turn it."><div className="floating-card" style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '24px', padding: '24px', boxShadow: '0 24px 48px rgba(232,90,90,0.15)', maxWidth: '340px', width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                   <div style={{ fontFamily: 'var(--font-body)', fontWeight: 600, color: '#1A1A1A' }}>Sample result</div>
                   <div style={{ background: '#E6F4EA', color: '#137333', padding: '4px 12px', borderRadius: '50px', fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)' }}>MONITOR AT HOME</div>
@@ -112,7 +112,7 @@ const Landing: React.FC = () => {
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 700, color: '#1A1A1A', textAlign: 'center', marginBottom: '60px' }}>How Diagnex Works</h2>
             
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '24px' }}>
-              <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
+              <div data-tilt className="step-card" style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
                 <div aria-hidden="true" style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>1</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>📝 Describe Symptoms</h3>
@@ -120,7 +120,7 @@ const Landing: React.FC = () => {
                 </div>
               </div>
               
-              <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
+              <div data-tilt className="step-card" style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
                 <div aria-hidden="true" style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>2</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>🔬 Danger Signs First</h3>
@@ -128,7 +128,7 @@ const Landing: React.FC = () => {
                 </div>
               </div>
               
-              <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
+              <div data-tilt className="step-card" style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
                 <div aria-hidden="true" style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>3</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>📊 See What to Do</h3>

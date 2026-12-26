@@ -296,6 +296,19 @@ test('every page names itself in the tab', async ({ page }) => {
   for (const [path, name] of [['/history', 'History'], ['/doctors', 'Find care'], ['/profile', 'Profile'], ['/results', 'Results'], ['/about', 'How it works']] as const) { await page.goto(path); await expect(page).toHaveTitle(`${name} - Diagnex`); }
 });
 
+test('cards turn with the mouse and the keyboard, show a back, and settle upright', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 }); await page.goto('/'); await expect(await title(page)).toBeVisible();
+  const card = page.locator('.tilt-wrap'), angle = () => card.evaluate((e) => Number(/rotateY\((-?[\d.]+)/.exec(e.style.transform)?.[1] ?? 0)), box = (await card.boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 340, y, { steps: 12 });
+  await expect.poll(angle).toBeGreaterThan(150); await expect(card).toHaveClass(/flipped/);
+  await page.mouse.up(); await page.mouse.move(5, 5); await expect.poll(angle, { timeout: 6000 }).toBe(0); await expect(card).not.toHaveClass(/flipped|grabbed/);
+  await card.focus(); for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight'); await expect(card).toHaveClass(/flipped/); await page.keyboard.press('Escape'); await expect(card).not.toHaveClass(/flipped/);
+  // A link on a card is still a link.
+  await start(page, 'runny nose, sneezing, sore throat and cough'); await analyze(page); await results(page);
+  await expect(page.getByRole('link', { name: 'Common cold on nhs.uk' })).toHaveAttribute('href', /nhs\.uk/);
+  const popup = page.context().waitForEvent('page'); await page.context().route('https://www.nhs.uk/**', (r) => r.fulfill({ body: 'ok' })); await page.getByRole('link', { name: 'Common cold on nhs.uk' }).click(); expect((await popup).url()).toContain('nhs.uk');
+});
+
 test('a whole check works with the keyboard alone', async ({ page }) => {
   await page.goto('/home'); await page.getByLabel('Describe your symptoms').focus(); await page.keyboard.type('throbbing headache');
   const to = async (what: ReturnType<Page['getByRole']>) => { for (let i = 0; i < 80; i++) { if (await what.evaluate((e) => e === document.activeElement || !!e.shadowRoot?.activeElement || e.getRootNode() instanceof ShadowRoot && (e.getRootNode() as ShadowRoot).activeElement === e)) return; await page.keyboard.press('Tab'); } throw new Error('never reached by keyboard'); };

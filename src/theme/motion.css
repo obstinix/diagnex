@@ -11,7 +11,11 @@
 .area-chips { animation: areaIn .24s var(--ease-out) both; } @keyframes areaIn { from { opacity: 0; transform: translateY(-6px); } }
 .draw { stroke-dasharray: 1; animation: draw .9s var(--ease-out) both; } @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .roll-number { font-variant-numeric: lining-nums tabular-nums; } .digit { display: inline-block; height: 1.15em; overflow: hidden; line-height: 1.15; vertical-align: bottom; } .digit > span { display: block; transition: transform 1.1s var(--ease-out); } .digit i { display: block; height: 1.15em; font-style: normal; }
-[data-tilt] { transition: box-shadow .25s ease; }
+[data-tilt] { transition: box-shadow .25s ease; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+[data-tilt].grabbed { position: relative; z-index: 5; cursor: grabbing; } [data-tilt].grabbed a { pointer-events: none; }
+.tilt-wrap { border-radius: 24px; } .floating-card, .ecard, .condition { position: relative; }
+/* The back of a card: coral with the petal heart. It is shown while the card faces away. */
+.flipped:is(.step-card, .condition)::after, .flipped > :is(.floating-card, .ecard)::after { content: ''; position: absolute; inset: -1px; z-index: 3; border-radius: inherit; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 66'%3E%3Cpath fill='%23FADADD' d='M23.16 54.33C10.64 45.21 4 35.98 4 25.5C4 15 11.5 8 20.5 8C24.59 8 28.04 9.39 30.63 11.74C21.67 23.01 21.53 40.67 23.17 54.33z'/%3E%3Cpath fill='%23FFFFFF' d='M26 59.5C22 41 23.5 7 45 7c10 0 17 7.5 17 17.5C62 39.5 47 50.500 26 59.5z'/%3E%3C/svg%3E") center / min(38%, 96px) no-repeat, linear-gradient(135deg, #E85A5A, #D04545); transform: scaleX(-1); }
 .timeline li:nth-child(2) { animation-delay: 50ms; } .timeline li:nth-child(3) { animation-delay: 90ms; } .timeline li:nth-child(n+4) { animation-delay: 120ms; }
 @media (hover: hover) and (pointer: fine) {
   :is(.pill, .analyze-button, .green-pill, .call):hover { transform: translateY(-2px); } .pill:hover { box-shadow: 0 12px 36px rgba(232,90,90,.42) !important; } .pill.plain:hover { box-shadow: none !important; border-color: #E85A5A !important; }
@@ -19,7 +23,7 @@
   :is(.pill, .analyze-button, .green-pill, .outline-pill, .call):active { transform: scale(.97) !important; }
   :is(button, a, ion-button):hover > .roll > span { transform: translateY(-105%); } :is(button, a, ion-button):hover > .roll > span + span { transform: none; }
   button:hover > .go.right { transform: translateX(4px); } button:hover > .go.down { transform: translateY(3px); }
-  [data-tilt]:not(.tilt-wrap):hover { box-shadow: 0 16px 40px rgba(232,90,90,.18) !important; }
+  [data-tilt]:not(.tilt-wrap):is(:hover, .grabbed) { box-shadow: 0 16px 40px rgba(232,90,90,.18) !important; }
   .chatbot-btn:hover { transform: scale(1.1); box-shadow: 0 8px 24px rgba(232,90,90,.6); }
   .part:hover path { fill: #F6BFC3; } .part.on:hover path { fill: #E85A5A; } .part:hover .eye { fill: #E85A5A; } .strip-pill:hover { background: #F6C3C8; } .answer-chip:hover { border-color: #E85A5A; }
   .condition a:hover, .ticks a:hover { text-decoration-thickness: 2px; }

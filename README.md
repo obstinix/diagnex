@@ -99,6 +99,7 @@ Searching the web for a symptom often leads to a page about the worst case, or t
 | **History** | Saved checks on a timeline. Compare any two, and see temperature, pulse and oxygen over time. |
 | **Emergency card** | Blood type, allergies, medicines and a contact, to share, save as a picture or print. |
 | **Guide** | A small assistant that explains the app and passes symptoms to the check. It follows fixed rules and is not an AI. |
+| **Cards you can turn** | Grab a card with the mouse, or swipe it sideways, and it rotates in 3D. The sample card and the emergency card also turn with the arrow keys. |
 | **Works offline** | Everything except Find Care, including the PDF. |
 
 <img src="assets/screenshots/phones.webp" alt="Four phone screens: a danger warning while typing, an emergency result with a call button, a calmer result, and the guide" width="900">
@@ -474,7 +475,7 @@ diagnex/
 │   ├── guide.ts             Topics and danger handling of the guide
 │   ├── care.ts              OpenStreetMap searches
 │   ├── summary.ts           Plain text summary for copy and share
-│   ├── motion.ts            Card tilt and the reduced-motion check
+│   ├── motion.ts            Turning cards and the reduced-motion check
 │   ├── sw.js                Offline copy
 │   ├── pages/               Landing, Home, Results, History, DoctorFinder, Profile, About
 │   ├── components/          Body map, chips, charts, map, guide, emergency card and more

@@ -202,5 +202,6 @@ ion-fab-button { --background: var(--accent-strong); --background-hover: var(--a
   ion-range { forced-color-adjust: none; --bar-background: CanvasText; --bar-background-active: Highlight; --knob-background: Highlight; }
   ion-segment-button { forced-color-adjust: none; --color: CanvasText; --color-checked: Highlight; --indicator-color: Highlight; } .segment-button-checked { text-decoration: underline; }
   .chart-box { forced-color-adjust: none; background: #fff; color: #1A1A1A; } ion-fab-button { --border-width: 2px; --border-style: solid; --border-color: ButtonText; }
+  .flipped::after, .flipped > ::after { border: 2px solid CanvasText; }
   .condition-track, .condition-track div, .dot, .node, .gauge-steps i, .key i, .cd-care i { forced-color-adjust: none; }
 }

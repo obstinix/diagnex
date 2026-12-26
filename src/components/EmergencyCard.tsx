@@ -46,7 +46,7 @@ const EmergencyCard: React.FC<{ profile: Profile }> = ({ profile: p }) => {
   return (
     <section className="ecard-section" aria-labelledby="ecard"><h2 id="ecard" className="section-title">Emergency Card</h2>
       <p className="under-title">{empty ? 'Fill in your blood type, allergies, medicines and a contact, and this card is ready to carry.' : 'Keep it in your wallet or on your phone. Check it whenever something changes.'}</p>
-      <div data-tilt><Face p={p} /></div>
+      <div data-tilt role="group" tabIndex={0} aria-label="Your card. Drag it, or use the arrow keys, to turn it." className="tilt-wrap"><Face p={p} /></div>
       <div className="row"><button type="button" className="outline-pill" onClick={() => void run('share')}><IonIcon icon={shareSocialOutline} aria-hidden="true" />Share</button><button type="button" className="outline-pill" onClick={() => void run('save')}><IonIcon icon={downloadOutline} aria-hidden="true" />Save picture</button><button type="button" className="outline-pill" onClick={() => print()}><IonIcon icon={printOutline} aria-hidden="true" />Print</button></div>
       <p className="field-note" role="status">{note}</p>
       {createPortal(<div className="print-only" aria-hidden="true"><Face p={p} /></div>, document.body)}
