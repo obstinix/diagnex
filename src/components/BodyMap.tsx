@@ -41,7 +41,7 @@ const BodyMap: React.FC<{ answers: Answers; area: Area | undefined; onArea: (a: 
       <div className="side-switch" role="group" aria-label="Side">{(['front', 'back'] as const).map((s) => <button key={s} type="button" aria-pressed={side === s} onClick={() => { setSide(s); onArea(undefined); }}>{s === 'front' ? 'Front' : 'Back'}</button>)}</div>
       <svg viewBox="0 0 200 422" aria-label={`A body seen from the ${side}`} role="group">
         {(side === 'front' ? FRONT : BACK).map(([a, d]) => <g key={a} {...props(a)}><title>{AREAS[a].name}</title>{d.map((x) => <path key={x} d={x} />)}{(a === 'arms' || a === 'legs') && <path d={d[0]} transform={mirror} />}</g>)}
-        {side === 'front' && <g {...props('eyes')}><title>Eyes and ears</title><path className="reach" d="M62 32h76v20H62z" /><g className="eye"><ellipse cx="69.500" cy="43" rx="3.200" ry="7" /><ellipse cx="130.500" cy="43" rx="3.200" ry="7" /><ellipse cx="89" cy="41" rx="5" ry="3" /><ellipse cx="111" cy="41" rx="5" ry="3" /></g></g>}
+        {side === 'front' && <g {...props('eyes')}><title>Eyes and ears</title><path className="reach" d="M64 36h72v13H64z" /><g className="eye"><ellipse cx="69.500" cy="43" rx="3.200" ry="7" /><ellipse cx="130.500" cy="43" rx="3.200" ry="7" /><ellipse cx="89" cy="41" rx="5" ry="3" /><ellipse cx="111" cy="41" rx="5" ry="3" /></g></g>}
       </svg>
       <div className="body-more">{(['whole', 'skin'] as const).map((a) => <button key={a} type="button" className={area === a ? 'on' : ''} aria-pressed={area === a} onClick={() => onArea(area === a ? undefined : a)}>{AREAS[a].name}{count(a) > 0 && <b>{count(a)}</b>}</button>)}</div>
     </div>
