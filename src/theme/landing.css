@@ -82,6 +82,4 @@
 }
 
 /* From inline styles and mouse handlers in the original */
-.pill { transition: transform .2s ease; }
-@media (hover: hover) { .pill:hover { transform: translateY(-2px); } }
 .strip-pill { margin: 0 8px; padding: 8px 20px; border-radius: 50px; background: #FADADD; color: var(--coral-text); font-family: var(--font-body); font-size: 14px; font-weight: 600; }

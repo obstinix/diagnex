@@ -1,0 +1,42 @@
+/* Hover, press and entrance. Hover effects are for a mouse only; touch gets the press, the keyboard gets the same through focus. */
+:root { --ease-out: cubic-bezier(.23, 1, .32, 1); --spring: cubic-bezier(.34, 1.56, .64, 1); }
+.pill, .analyze-button, .outline-pill, .green-pill, .call, .answer-chip, .map-toggle, .bar-button, .chat-chips button, .body-more button { transition: transform .16s var(--ease-out), box-shadow .2s ease, border-color .2s ease, background-color .2s ease; }
+:is(.pill, .analyze-button, .outline-pill, .green-pill, .call, .answer-chip, .map-toggle, .bar-button, .chatbot-btn, .chat-chips button, .body-more button, .strip-pill, .heard button, .bubble button):active { transform: scale(.97); }
+.roll { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; line-height: 1.4; }
+.roll > span { display: inline-flex; align-items: center; gap: 8px; transition: transform .28s var(--ease-out); } .roll > span + span { position: absolute; inset: 0; transform: translateY(105%); }
+.go { transition: transform .22s var(--ease-out); }
+.symptom-chip-default, .symptom-chip-active { transition: transform .32s var(--spring), background-color .15s ease, border-color .15s ease, box-shadow .2s ease; }
+.symptom-chip-active { transform: translateY(-1px) scale(1.04); } :is(.symptom-chip-default, .symptom-chip-active):active { transform: scale(.94); }
+.heard li { animation: pop .3s var(--spring) both; } @keyframes pop { from { opacity: 0; transform: scale(.9); } }
+.area-chips { animation: areaIn .24s var(--ease-out) both; } @keyframes areaIn { from { opacity: 0; transform: translateY(-6px); } }
+.draw { stroke-dasharray: 1; animation: draw .9s var(--ease-out) both; } @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.roll-number { font-variant-numeric: lining-nums tabular-nums; } .digit { display: inline-block; height: 1.15em; overflow: hidden; line-height: 1.15; vertical-align: bottom; } .digit > span { display: block; transition: transform 1.1s var(--ease-out); } .digit i { display: block; height: 1.15em; font-style: normal; }
+[data-tilt] { transition: box-shadow .25s ease; }
+.timeline li:nth-child(2) { animation-delay: 50ms; } .timeline li:nth-child(3) { animation-delay: 90ms; } .timeline li:nth-child(n+4) { animation-delay: 120ms; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.pill, .analyze-button, .green-pill, .call):hover { transform: translateY(-2px); } .pill:hover { box-shadow: 0 12px 36px rgba(232,90,90,.42) !important; } .pill.plain:hover { box-shadow: none !important; border-color: #E85A5A !important; }
+  .outline-pill:hover:not(:disabled) { transform: translateY(-2px); border-color: #E85A5A; box-shadow: 0 6px 18px rgba(232,90,90,.14); }
+  :is(.pill, .analyze-button, .green-pill, .outline-pill, .call):active { transform: scale(.97) !important; }
+  :is(button, a, ion-button):hover > .roll > span { transform: translateY(-105%); } :is(button, a, ion-button):hover > .roll > span + span { transform: none; }
+  button:hover > .go.right { transform: translateX(4px); } button:hover > .go.down { transform: translateY(3px); }
+  [data-tilt]:not(.tilt-wrap):hover { box-shadow: 0 16px 40px rgba(232,90,90,.18) !important; }
+  .chatbot-btn:hover { transform: scale(1.1); box-shadow: 0 8px 24px rgba(232,90,90,.6); }
+  .part:hover path { fill: #F6BFC3; } .part.on:hover path { fill: #E85A5A; } .part:hover .eye { fill: #E85A5A; } .strip-pill:hover { background: #F6C3C8; } .answer-chip:hover { border-color: #E85A5A; }
+  .condition a:hover, .ticks a:hover { text-decoration-thickness: 2px; }
+}
+:is(.pill, .analyze-button, .outline-pill, .green-pill):focus-visible { transform: translateY(-2px); }
+
+/* Condition strips */
+.marquee-container { cursor: grab; touch-action: pan-y; user-select: none; } .marquee-container:active { cursor: grabbing; }
+.strip-pill { cursor: pointer; transition: background-color .2s ease; } .strip-pill:focus-visible { outline-offset: 2px; }
+.condition-dialog { width: min(490px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 24px; background: #fff; color: var(--text-primary); box-shadow: 0 24px 64px rgba(120,30,35,.28); opacity: 1; transition: transform .3s var(--ease-out), opacity .2s ease; }
+@starting-style { .condition-dialog[open] { opacity: 0; transform: translateY(12px) scale(.97); } }
+.condition-dialog::backdrop { background: rgba(60,20,24,.35); } .condition-dialog > div { padding: 28px; } .condition-dialog h2 { margin: 0 0 8px; font: 700 30px/1.15 var(--font-display); } .condition-dialog p { margin: 0 0 14px; line-height: 1.6; }
+.cd-care { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 14px; } .cd-care i { width: 10px; height: 10px; border-radius: 50%; }
+
+/* Fewer and gentler: movement goes, short fades stay. This rule comes last. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .marquee-content { animation: none !important; } .marquee-container { overflow-x: auto; }
+  :is(.pill, .analyze-button, .green-pill, .outline-pill, .call, .chatbot-btn):hover { transform: none !important; }
+}

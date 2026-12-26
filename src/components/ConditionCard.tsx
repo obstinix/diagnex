@@ -12,7 +12,7 @@ const ConditionCard: React.FC<{ fit: Fit }> = ({ fit }) => {
   }, [fit.length]);
   const { condition, present, missing, denied } = fit.match;
   return (
-    <li className="card condition">
+    <li className="card condition" data-tilt>
       <div className="condition-head"><h3>{condition.name}</h3><span>{fit.words}</span></div>
       <div className="condition-track" aria-hidden="true"><div style={{ background: LOOK[condition.care].color, width: `${width}%` }} /></div>
       <p>{condition.about}</p>

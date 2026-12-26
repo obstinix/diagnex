@@ -3,6 +3,7 @@ import { IonPage, IonContent, IonButton, IonRange, IonButtons, IonIcon, IonSegme
 import { settingsOutline, alertCircleOutline } from 'ionicons/icons';
 import FollowUpFlow from '../components/FollowUpFlow';
 import Logo from '../components/Logo';
+import { Roll } from '../components/Roll';
 import SymptomChips from '../components/SymptomChips';
 import TopBar from '../components/TopBar';
 import VitalsCard from '../components/VitalsCard';
@@ -51,7 +52,7 @@ const Home: React.FC = () => {
           {asked ? (
             <div className="narrow">
               <FollowUpFlow heading="h1" title="A few questions first" questions={asked} answers={draft.answers} unsure={draft.unsure} onAnswer={answer}>
-                <div className="follow-actions"><button type="button" className="outline-pill" onClick={() => setAsked(undefined)}>Back</button><button type="button" className="analyze-button" onClick={show}>See My Results</button></div>
+                <div className="follow-actions"><button type="button" className="outline-pill" onClick={() => setAsked(undefined)}>Back</button><button type="button" className="analyze-button" onClick={show}><Roll>See My Results</Roll></button></div>
               </FollowUpFlow>
             </div>
           ) : (
@@ -94,7 +95,7 @@ const Home: React.FC = () => {
                   {Object.keys(now.readings).length > 0 && <VitalsCard readings={now.readings} typedTemperature={draft.temperature} />}
 
                   {error && <p className="field-error box" role="alert"><IonIcon icon={alertCircleOutline} aria-hidden="true" />{error}</p>}
-                  <button className="analyze-button">Analyze Symptoms</button>
+                  <button className="analyze-button"><Roll>Analyze Symptoms</Roll></button>
                 </div>
               </div>
             </form>

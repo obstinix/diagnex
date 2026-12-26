@@ -5,11 +5,13 @@ import '@fontsource-variable/plus-jakarta-sans';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { startTilt } from './motion';
 
 // Links and bookmarks from version 2 used #/care, #/you and #/about.
 const OLD_LINKS: Record<string, string> = { '#/care': '/doctors', '#/you': '/profile', '#/about': '/about', '#/': '/home' };
 const moved = OLD_LINKS[location.hash];
 if (moved) history.replaceState(null, '', moved);
 
+startTilt();
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('/sw.js').catch(() => { /* the site works without it */ });

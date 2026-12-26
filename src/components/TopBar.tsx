@@ -1,13 +1,20 @@
 import type { ReactNode } from 'react';
 import { IonHeader, IonTitle, IonToolbar } from '@ionic/react';
 import { useIonRouter, useIonViewWillEnter } from '@ionic/react';
+import { useRef } from 'react';
+import { calm } from '../motion';
 import { useSession } from '../session';
 
 /** The coral header. On the check it also carries the danger warning, so the warning is on screen wherever the page is scrolled. */
 export default function TopBar({ name, title, start, end, warn = false }: { name: string; title: ReactNode; start?: ReactNode; end?: ReactNode; warn?: boolean }) {
-  useIonViewWillEnter(() => { document.title = `${name} - Diagnex`; }, [name]);
+  const bar = useRef<HTMLIonHeaderElement>(null);
+  useIonViewWillEnter(() => {
+    document.title = `${name} - Diagnex`;
+    // Tabs change without a transition of their own, so the content fades up a little. The header, which carries warnings, does not move.
+    if (!calm()) bar.current?.parentElement?.querySelector('ion-content')?.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  }, [name]);
   return (
-    <IonHeader className="ion-no-border">
+    <IonHeader className="ion-no-border" ref={bar}>
       <IonToolbar className="topbar">{start}<IonTitle>{title}</IonTitle>{end}</IonToolbar>
       {warn && <Alarm />}
     </IonHeader>

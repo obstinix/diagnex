@@ -1,34 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { IonPage, IonContent, IonIcon, IonRouterLink, useIonRouter, useIonViewWillEnter } from '@ionic/react';
 import { arrowForwardOutline, arrowDownOutline } from 'ionicons/icons';
 import { CONDITIONS, RULES, SYMPTOM_IDS } from '../engine/index.ts';
 import Logo from '../components/Logo';
+import { Roll, RollNumber } from '../components/Roll';
+import Strips from '../components/Strips';
 import '../theme/landing.css';
 
-const NAMES = CONDITIONS.map((c) => c.name);
-const STRIPS = [NAMES.slice(0, NAMES.length / 2), NAMES.slice(NAMES.length / 2)];
 const FACTS = [[CONDITIONS.length, 'Conditions with NHS sources'], [RULES.length, 'Danger checks, run first'], [SYMPTOM_IDS.length, 'Symptoms it understands'], ['100%', 'Free, and works offline']] as const;
 
 const Landing: React.FC = () => {
   const router = useIonRouter();
   useIonViewWillEnter(() => { document.title = 'Diagnex: know what your body is telling you'; });
-  const [statsVisible, setStatsVisible] = useState(false);
-  const statsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setStatsVisible(true);
-        }
-      },
-      { threshold: 0.1 }
-    );
-    if (statsRef.current) observer.observe(statsRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-
   return (
     <IonPage>
       <IonContent fullscreen style={{ '--background': '#FFF5F7' }}>
@@ -57,15 +40,16 @@ const Landing: React.FC = () => {
                 <button 
                   className="pill"
                   onClick={() => router.push('/home')}
-                  style={{ background: '#E85A5A', color: 'white', border: 'none', borderRadius: '50px', padding: '16px 36px', fontFamily: 'var(--font-body)', fontSize: '18.7px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 8px 32px rgba(232,90,90,0.35)', display: 'flex', alignItems: 'center', gap: '8px', transition: 'all 0.2s ease' }}
+                  style={{ background: '#E85A5A', color: 'white', border: 'none', borderRadius: '50px', padding: '16px 36px', fontFamily: 'var(--font-body)', fontSize: '18.7px', fontWeight: 700, cursor: 'pointer', boxShadow: '0 8px 32px rgba(232,90,90,0.35)', display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  Analyze My Symptoms <IonIcon icon={arrowForwardOutline} aria-hidden="true" />
+                  <Roll>Analyze My Symptoms</Roll> <IonIcon className="go right" icon={arrowForwardOutline} aria-hidden="true" />
                 </button>
                 <button 
+                  className="pill plain"
                   onClick={() => document.getElementById('how-it-works')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
                   style={{ background: 'transparent', color: 'var(--coral-text)', border: '2px solid #F0D6DA', borderRadius: '50px', padding: '16px 36px', fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  See How It Works <IonIcon icon={arrowDownOutline} aria-hidden="true" />
+                  <Roll>See How It Works</Roll> <IonIcon className="go down" icon={arrowDownOutline} aria-hidden="true" />
                 </button>
               </div>
               
@@ -79,7 +63,7 @@ const Landing: React.FC = () => {
             </div>
             
             <div style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', marginTop: '60px' }}>
-              <div className="floating-card" role="group" aria-label="An example of a result, not yours" style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '24px', padding: '24px', boxShadow: '0 24px 48px rgba(232,90,90,0.15)', maxWidth: '340px', width: '100%' }}>
+              <div data-tilt style={{ maxWidth: '340px', width: '100%', boxShadow: 'none' }} className="tilt-wrap"><div className="floating-card" role="group" aria-label="An example of a result, not yours" style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '24px', padding: '24px', boxShadow: '0 24px 48px rgba(232,90,90,0.15)', maxWidth: '340px', width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                   <div style={{ fontFamily: 'var(--font-body)', fontWeight: 600, color: '#1A1A1A' }}>Sample result</div>
                   <div style={{ background: '#E6F4EA', color: '#137333', padding: '4px 12px', borderRadius: '50px', fontSize: '12px', fontWeight: 700, fontFamily: 'var(--font-body)' }}>MONITOR AT HOME</div>
@@ -104,17 +88,17 @@ const Landing: React.FC = () => {
                     <div style={{ fontFamily: 'var(--font-body)', fontSize: '11px', color: '#6B6B6B' }}>Temp</div>
                   </div>
                 </div>
-              </div>
+              </div></div>
             </div>
           </div>
         </div>
 
         {/* STATS SECTION */}
-        <div ref={statsRef} style={{ background: '#FFFFFF', padding: '80px 24px', borderBottom: '1px solid #F0D6DA' }}>
+        <div style={{ background: '#FFFFFF', padding: '80px 24px', borderBottom: '1px solid #F0D6DA' }}>
           <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '40px', textAlign: 'center' }}>
             {FACTS.map(([n, label]) => (
               <div key={label}>
-                <div style={{ fontFamily: 'var(--font-display)', fontSize: '56px', fontWeight: 700, color: '#E85A5A' }}>{statsVisible ? n : '0'}</div>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '56px', fontWeight: 700, color: '#E85A5A' }}><RollNumber value={String(n)} /></div>
                 <div style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#6B6B6B' }}>{label}</div>
               </div>
             ))}
@@ -127,7 +111,7 @@ const Landing: React.FC = () => {
             <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '40px', fontWeight: 700, color: '#1A1A1A', textAlign: 'center', marginBottom: '60px' }}>How Diagnex Works</h2>
             
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))', gap: '24px' }}>
-              <div style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
+              <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>1</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>📝 Describe Symptoms</h3>
@@ -135,7 +119,7 @@ const Landing: React.FC = () => {
                 </div>
               </div>
               
-              <div style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
+              <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>2</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>🔬 Danger Signs First</h3>
@@ -143,11 +127,11 @@ const Landing: React.FC = () => {
                 </div>
               </div>
               
-              <div style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
+              <div data-tilt style={{ background: 'white', border: '1px solid #F0D6DA', borderRadius: '20px', padding: '32px', position: 'relative', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', top: '-10px', right: '10px', fontFamily: 'var(--font-display)', fontSize: '120px', fontWeight: 700, color: '#FADADD', zIndex: 0, opacity: 0.5, lineHeight: 1 }}>3</div>
                 <div style={{ position: 'relative', zIndex: 1 }}>
                   <h3 style={{ fontFamily: 'var(--font-body)', fontSize: '20px', fontWeight: 700, color: '#1A1A1A', marginBottom: '12px' }}>📊 See What to Do</h3>
-                  <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#6B6B6B', lineHeight: 1.6 }}>See how soon to get help, which conditions fit and why, with a source for each one.</p>
+                  <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#6B6B6B', lineHeight: 1.6 }}>See how soon to get help and which conditions fit, with sources. Then download a PDF report for your doctor.</p>
                 </div>
               </div>
             </div>
@@ -158,13 +142,7 @@ const Landing: React.FC = () => {
         <div style={{ background: '#FFFFFF', padding: '80px 0', overflow: 'hidden' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 700, color: '#1A1A1A', textAlign: 'center', marginBottom: '40px' }}>What Diagnex Knows About</h2>
           
-          {STRIPS.map((names, row) => (
-            <div key={row} className="marquee-container" style={row ? { marginTop: '16px' } : undefined}>
-              <div className={`marquee-content ${row ? 'reverse' : ''}`}>
-                {[0, 1].map((copy) => <span key={copy} aria-hidden={copy === 1}>{names.map((d) => <span key={d} className="strip-pill">{d}</span>)}</span>)}
-              </div>
-            </div>
-          ))}
+          <Strips />
         </div>
 
         {/* FOOTER */}
