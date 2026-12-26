@@ -9,7 +9,7 @@ import { Broken, Guard } from './components/Guard';
 import { startCards } from './motion';
 
 // Links and bookmarks from version 2 used #/care, #/you and #/about.
-const OLD_LINKS: Record<string, string> = { '#/care': '/doctors', '#/you': '/profile', '#/about': '/about', '#/': '/home' };
+const OLD_LINKS: Record<string, string> = { '#/care': '/doctors', '#/you': '/profile', '#/about': '/about', '#/': '/' };
 const moved = OLD_LINKS[location.hash];
 if (moved) history.replaceState(null, '', moved);
 

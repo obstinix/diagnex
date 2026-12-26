@@ -3,10 +3,12 @@ import { IonHeader, IonTitle, IonToolbar } from '@ionic/react';
 import { useIonRouter, useIonViewWillEnter } from '@ionic/react';
 import { useRef } from 'react';
 import { calm } from '../motion';
+import Logo from './Logo';
+import PageLink from './PageLink';
 import { useSession } from '../session';
 
 /** The coral header. On the check it also carries the danger warning, so the warning is on screen wherever the page is scrolled. */
-export default function TopBar({ name, title, start, end, warn = false }: { name: string; title: ReactNode; start?: ReactNode; end?: ReactNode; warn?: boolean }) {
+export default function TopBar({ name, title, start, end, warn = false }: { name: string; title?: ReactNode; start?: ReactNode; end?: ReactNode; warn?: boolean }) {
   const bar = useRef<HTMLIonHeaderElement>(null);
   useIonViewWillEnter(() => {
     document.title = `${name} - Diagnex`;
@@ -15,13 +17,13 @@ export default function TopBar({ name, title, start, end, warn = false }: { name
   }, [name]);
   return (
     <IonHeader className="ion-no-border" ref={bar}>
-      <IonToolbar className="topbar">{start}<IonTitle>{title}</IonTitle>{end}</IonToolbar>
+      <IonToolbar className={`topbar ${title ? 'has-title' : ''}`}>{start}<IonTitle><PageLink to="/" className="brand" aria-label="Diagnex, front page"><Logo className="beat" size={28} small="#FADADD" large="#fff" />Diagnex</PageLink><span className="bar-title">{title}</span></IonTitle>{end}</IonToolbar>
       {warn && <Alarm />}
     </IonHeader>
   );
 }
 
-function Alarm() {
+export function Alarm() {
   const { now, finish } = useSession(), router = useIonRouter();
   if (!now.outcome.ok || now.outcome.view.level !== 'emergency') return null;
   const { crisisOnly, result } = now.outcome.view;

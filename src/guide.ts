@@ -19,7 +19,7 @@ const TOPICS: { find: RegExp; text: string; go?: Reply['go'] }[] = [
   { find: word('hospitals?|doctors?|clinics?|pharmac(?:y|ies)|near(?:by|est)?|care|map'), text: 'Find Care shows hospitals, clinics, doctors and pharmacies near you or near a place you type.', go: { to: '/doctors', label: 'Open Find Care' } },
   { find: word('profile|age|name|allerg(?:y|ies)|medicines?|medications?|blood type|emergency (?:card|contact)|country|number'), text: 'Your details, your country for emergency numbers, and your emergency card are in Profile. They stay on this device.', go: { to: '/profile', label: 'Open Profile' } },
   { find: word('offline|internet|install|app'), text: 'After your first visit Diagnex works without a connection. Only Find Care needs one. To install it, use "Add to home screen" in your browser menu.' },
-  { find: word('check|analy[sz]e|symptoms?|start|begin|use|body map'), text: 'On Home, tap what you have, point to it on the body map, or describe it in your own words. Then tap "Analyze Symptoms".', go: { to: '/home', label: 'Start a check' } },
+  { find: word('check|analy[sz]e|symptoms?|start|begin|use|body map'), text: 'On Check, tap what you have, point to it on the body map, or describe it in your own words. Then tap "Analyze Symptoms".', go: { to: '/home', label: 'Start a check' } },
   { find: word('help|options|what can you do|hi|hello|hey|namaste|thanks|thank you'), text: 'Hello! I can show you around Diagnex: starting a check, reading results, the PDF, history, finding care, and privacy. You can also just tell me what you feel.' },
 ];
 

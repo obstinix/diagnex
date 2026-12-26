@@ -131,10 +131,7 @@
 @media print { @page { margin: 14mm; } #root, ion-app { display: none !important; } html, body { position: static !important; height: auto !important; overflow: visible !important; background: #fff; } .print-only { display: block; } .print-only .ecard { width: 105mm; border: 1px solid #999; box-shadow: none; print-color-adjust: exact; } .print-only ~ .print-only { display: none; } }
 
 /* Body map */
-.symptom-pick > .body-map { display: none; }
-.map-open > .body-map { display: block; margin-bottom: 20px; }
 .body-more { flex-wrap: wrap; }
-.map-toggle { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; margin-bottom: 16px; border: 1.500px solid var(--border-color); border-radius: 50px; background: #FFF5F7; color: var(--coral-text); font: 600 14px var(--font-body); cursor: pointer; } .map-toggle ion-icon { font-size: 20px; }
 .body-map svg { display: block; width: 100%; max-width: 210px; margin: 8px auto; }
 .part { outline: 0; cursor: pointer; } .part path { fill: #F9E1E3; stroke: #fff; stroke-width: 1.500; transition: fill .18s ease; }
 .part .eye { fill: #D9989E; transition: fill .18s ease; } .part .reach { fill: transparent !important; stroke: none !important; }
@@ -143,8 +140,7 @@
 .body-more { display: flex; justify-content: center; gap: 8px; } .body-more button { min-height: 38px; padding: 0 14px; border: 1.500px solid var(--border-color); border-radius: 50px; background: #fff; color: var(--text-primary); font: 500 13px var(--font-body); cursor: pointer; } .body-more .on { border-color: transparent; background: var(--coral-solid); color: #fff; } .body-more b { margin-left: 6px; }
 .area-chips { margin-bottom: 8px; padding: 14px; border-radius: 16px; background: #FFF5F7; } .area-chips .chip-row { overflow: visible; }
 .chip-row.found > button { flex-shrink: 1; max-width: 100%; text-align: left; }
-@media (min-width: 700px) { .symptom-pick { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; } .symptom-pick > .body-map { display: block; margin: 0; } .map-toggle { display: none; } .chip-row { flex-wrap: wrap; overflow: visible; } .body-more { flex-wrap: wrap; } }
-@media (min-width: 1000px) { .home-columns { grid-template-columns: 1.55fr 1fr; gap: 40px; align-items: start; } .home-columns > :last-child { position: sticky; top: 16px; } .symptom-pick { grid-template-columns: 190px minmax(0, 1fr); } .body-map { position: sticky; top: 0; align-self: start; } }
+@media (min-width: 700px) { .chip-row { flex-wrap: wrap; overflow: visible; } }
 
 /* How it works */
 .about-page { max-width: 760px; font-size: 16px; line-height: 1.7; } .about-page h1 { margin: 16px 0 12px; font: 700 40px/1.15 var(--font-display); } .about-page h2 { margin: 32px 0 8px; font: 700 26px/1.2 var(--font-display); } .about-page p { margin: 0 0 12px; } .about-page ul { padding-left: 20px; } .about-page a { color: var(--coral-text); }

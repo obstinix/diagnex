@@ -1,22 +1,13 @@
 import { Redirect, Route } from 'react-router-dom';
-import {
-  IonApp,
-  IonIcon,
-  IonLabel,
-  IonRouterOutlet,
-  IonTabBar,
-  IonTabButton,
-  IonTabs,
-  setupIonicReact
-} from '@ionic/react';
+import { IonApp, IonRouterOutlet, setupIonicReact } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
-import { medkitOutline, pulseOutline, timeOutline, locationOutline, personOutline } from 'ionicons/icons';
 import Home from './pages/Home';
 import Results from './pages/Results';
 import History from './pages/History';
 import DoctorFinder from './pages/DoctorFinder';
 import Profile from './pages/Profile';
 import Landing from './pages/Landing';
+import Nav from './components/Nav';
 import ChatBot from './components/ChatBot';
 import About from './pages/About';
 import { SessionProvider } from './session';
@@ -35,6 +26,7 @@ import './theme/variables.css';
 import './theme/app.css';
 import './theme/screens.css';
 import './theme/motion.css';
+import './theme/nav.css';
 
 // One look on every device, as in the original on the web.
 setupIonicReact({ mode: 'md' });
@@ -43,7 +35,7 @@ const App: React.FC = () => (
   <IonApp>
     <SessionProvider>
     <IonReactRouter>
-      <IonTabs>
+      <Nav />
         <IonRouterOutlet>
           <Route exact path="/"><Landing /></Route>
           <Route exact path="/home"><Home /></Route>
@@ -54,29 +46,6 @@ const App: React.FC = () => (
           <Route exact path="/about"><About /></Route>
           <Route><Redirect to="/" /></Route>
         </IonRouterOutlet>
-        <nav slot="bottom" aria-label="Main"><IonTabBar>
-          <IonTabButton tab="home" href="/home">
-            <IonIcon aria-hidden="true" icon={medkitOutline} />
-            <IonLabel>Home</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="results" href="/results">
-            <IonIcon aria-hidden="true" icon={pulseOutline} />
-            <IonLabel>Results</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="history" href="/history">
-            <IonIcon aria-hidden="true" icon={timeOutline} />
-            <IonLabel>History</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="doctors" href="/doctors">
-            <IonIcon aria-hidden="true" icon={locationOutline} />
-            <IonLabel>Find Care</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="profile" href="/profile">
-            <IonIcon aria-hidden="true" icon={personOutline} />
-            <IonLabel>Profile</IonLabel>
-          </IonTabButton>
-        </IonTabBar></nav>
-      </IonTabs>
       <ChatBot />
     </IonReactRouter>
     </SessionProvider>

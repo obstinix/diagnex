@@ -1,0 +1,53 @@
+/* Navigation. Phones: a floating bar within reach of the thumb. */
+.main-nav { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; z-index: 300; max-width: 520px; margin: 0 auto; padding: 6px; border: 1px solid var(--border-color); border-radius: 26px; background: #fff; box-shadow: 0 10px 34px rgba(150,50,55,.2); }
+.main-nav ul { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.main-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 52px; border-radius: 20px; color: #5E5558; font: 600 11px/1.1 var(--font-body); text-decoration: none; white-space: nowrap; transition: color .2s ease, transform .16s var(--ease-out); }
+.main-nav ion-icon { font-size: 21px; }
+.main-nav [aria-current] { color: var(--coral-text); font-weight: 700; }
+.main-nav a:active { transform: scale(.95); }
+.main-nav a:focus-visible { outline-offset: -2px; }
+@media (max-width: 359px) { .main-nav { right: 6px; left: 6px; padding: 5px; } .main-nav a { font-size: 9.5px; } }
+.nav-mark { position: absolute; top: 6px; left: 6px; border-radius: 20px; background: #FCE4E6; transition: transform .32s var(--ease-out), width .32s var(--ease-out), opacity .2s ease; }
+@media (max-width: 359px) { .nav-mark { top: 5px; left: 5px; } }
+.skip { position: fixed; top: -80px; left: 16px; z-index: 1200; padding: 12px 20px; border-radius: 50px; background: #1A1A1A; color: #fff; font: 700 15px var(--font-body); cursor: pointer; } .skip:focus { top: 12px; }
+
+/* Room for the bar, and for the buttons that float above it */
+ion-content { --padding-bottom: 0; } .wide { padding-bottom: 172px; } .landing-foot { padding-bottom: 170px !important; }
+.chatbot-btn { bottom: calc(92px + env(safe-area-inset-bottom)); } .chatbot-popup { bottom: calc(160px + env(safe-area-inset-bottom)); height: min(440px, calc(100dvh - 240px)); }
+ion-fab { margin-bottom: calc(82px + env(safe-area-inset-bottom)); }
+.topbar .bar-title { display: none; } .topbar.has-title .brand { display: none; } .topbar.has-title .bar-title { display: inline; }
+
+/* Front page */
+.landing-brand { position: absolute; top: 14px; left: max(24px, calc(50% - 576px)); z-index: 5; color: #1A1A1A; font: 700 26px var(--font-display); }
+.hero-content { padding-top: 84px; }
+.body-slide { display: grid; align-items: center; min-height: min(860px, 100dvh); padding: 72px 24px; background: linear-gradient(180deg, #FFF5F7, #FFFFFF); border-bottom: 1px solid #F0D6DA; }
+.body-slide > div { width: 100%; max-width: 1000px; margin: 0 auto; }
+.body-slide h2 { margin: 0 0 8px; color: #1A1A1A; font: 700 40px/1.15 var(--font-display); text-align: center; }
+.body-lede { margin: 0 auto 36px; color: var(--text-secondary); font-size: 16px; line-height: 1.6; text-align: center; }
+.body-go { min-height: 54px; margin-top: 16px; }
+
+/* The two slides of the check */
+.slide-switch { display: grid; grid-template-columns: 1fr 1fr; max-width: 340px; margin-bottom: 20px; padding: 4px; border-radius: 50px; background: #FBE9EB; }
+.slide-switch button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border-radius: 50px; background: none; color: #6B4A4E; font: 600 14px var(--font-body); cursor: pointer; transition: background-color .2s ease, color .2s ease; } .slide-switch ion-icon { font-size: 19px; }
+.slide-switch [aria-pressed='true'] { background: #fff; color: var(--coral-text); box-shadow: 0 2px 8px rgba(232,90,90,.18); }
+.slide { animation: slideIn .28s var(--ease-out) both; } .slide.body { --from: 28px; } .slide.list { --from: -28px; } @keyframes slideIn { from { opacity: 0; transform: translateX(var(--from)); } }
+.body-picker { display: grid; gap: 20px; margin-bottom: 20px; } .body-picker > * { min-width: 0; }
+.body-picker .body-map .section-label { display: none; } .body-picker .body-map svg { max-width: 220px; }
+.area-chips { margin: 0; padding: 18px; }
+.area-empty { display: grid; place-items: center; gap: 8px; min-height: 120px; padding: 24px; border: 1.5px dashed #E3BFC4; border-radius: 16px; color: var(--text-secondary); text-align: center; } .area-empty ion-icon { color: #E85A5A; font-size: 32px; } .area-empty p { margin: 0; font-size: 15px; }
+@media (min-width: 700px) { .body-picker { grid-template-columns: 260px minmax(0, 1fr); gap: 32px; align-items: center; } .body-picker .body-map svg { max-width: 240px; } .area-empty { min-height: 260px; } }
+
+.body-side { scroll-margin: 110px 0 120px; }
+
+/* Computers: the same navigation sits in the middle of the top bar */
+@media (min-width: 1000px) {
+  .main-nav { top: 9px; right: 0; bottom: auto; left: 0; width: fit-content; max-width: none; padding: 4px; border-radius: 50px; box-shadow: 0 6px 20px rgba(120,30,35,.16); }
+  .main-nav ul { display: flex; gap: 2px; } .main-nav a { flex-direction: row; gap: 7px; min-height: 40px; padding: 0 15px; border-radius: 50px; font-size: 14px; } .main-nav ion-icon { font-size: 18px; }
+  .nav-mark { top: 4px; left: 4px; border-radius: 50px; background: var(--coral-solid); } .main-nav [aria-current] { color: #fff; font-weight: 600; }
+  .topbar { --min-height: 66px; } .topbar.has-title .brand { display: inline-flex; } .topbar.has-title .bar-title, .topbar ion-buttons { display: none; }
+  .wide { padding-bottom: 56px; } .landing-foot { padding-bottom: 60px !important; } .landing-brand { top: 11px; } .landing-alarm .alarm { padding-top: 78px; }
+  .chatbot-btn { bottom: 24px; } .chatbot-popup { bottom: 92px; height: min(440px, calc(100dvh - 180px)); } ion-fab { margin-bottom: 14px; margin-inline-start: 10px; }
+}
+@media (hover: hover) and (pointer: fine) { .main-nav a:not([aria-current]):hover { color: var(--coral-text); } .slide-switch button:hover { color: var(--coral-text); } }
+@media (forced-colors: active) { .main-nav { border: 2px solid CanvasText; } .main-nav [aria-current] { text-decoration: underline; } .slide-switch [aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
+@media print { .main-nav, .skip { display: none; } }

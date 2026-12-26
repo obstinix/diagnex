@@ -14,9 +14,7 @@ h1:focus, h2:focus { outline: 0; }
 .topbar ion-back-button, .topbar ion-button { --color: #fff; color: #fff; }
 .topbar ion-buttons[slot='start'] { margin-inline-start: -12px; }
 .topbar ion-buttons[slot='end'] { margin-inline-end: -12px; }
-.brand { padding: 8px 0; }
-.brand > div { display: flex; align-items: center; gap: 8px; }
-.brand small { display: block; margin-top: 2px; color: #3A0B0E; font: 600 12px/1.3 var(--font-body); letter-spacing: .5px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; text-decoration: none; }
 .beat { transform-origin: 50% 60%; animation: heartBeat 2s ease-in-out infinite; }
 @keyframes heartBeat { 0%, 40%, 100% { transform: scale(1); } 10% { transform: scale(1.22); } 20% { transform: scale(1.02); } 28% { transform: scale(1.14); } }
 
@@ -27,11 +25,6 @@ h1:focus, h2:focus { outline: 0; }
 .alarm p { margin: 0; font-size: 14px; line-height: 1.5; }
 .alarm button { min-height: 48px; padding: 0 28px; border-radius: 50px; background: #fff; color: #9B1C15; font: 700 16px var(--font-body); cursor: pointer; }
 .alarm :focus-visible { outline-color: #fff; }
-
-/* Tabs */
-ion-tab-button { font-family: var(--font-body); font-size: 12px; }
-ion-tab-button { --color-selected: var(--coral-text); }
-ion-tab-button.tab-selected ion-icon { color: var(--accent-strong); }
 
 /* Shared pieces */
 .card { margin-bottom: 16px; padding: 16px; border: 1px solid var(--border-color); border-radius: 16px; background: #fff; box-shadow: var(--card-shadow); }
@@ -178,7 +171,7 @@ ion-fab-button { --background: var(--accent-strong); --background-hover: var(--a
   .wide { padding-block: 32px; }
   .symptom-card { padding: 36px 40px 40px; }
   .underlined { font-size: 36px; }
-  .home-columns { display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; }
+  .home-columns { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; }
   .home-columns .symptom-groups { margin: 0; }
   .chip-row { flex-wrap: wrap; overflow: visible; }
   .banner { padding: 28px 32px; }
