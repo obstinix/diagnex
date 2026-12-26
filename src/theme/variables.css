@@ -38,7 +38,16 @@
   --severity-high: #F97316;
   --severity-critical: #EF4444;
 
-  --font-display: 'Cormorant Garamond', serif;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --ion-font-family: var(--font-body);
+
+  /* Coral is too light for small text (3.5:1 on white). Small coral words and small white-on-coral words use these. */
+  --coral-text: #B93037;
+  --coral-solid: #D04545;
+  --page: 1200px;
+  --gutter: max(16px, calc(50% - var(--page) / 2));
 }
 
 ion-tab-bar {

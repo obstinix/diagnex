@@ -4,6 +4,6 @@ self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((all) =>
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   // The page itself comes from the network when there is one, so medical updates arrive at once.
-  if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).catch(() => caches.match('./', { ignoreVary: true })));
+  if (e.request.mode === 'navigate') return e.respondWith(fetch(e.request).catch(() => caches.match('/', { ignoreVary: true })));
   e.respondWith(caches.match(e.request, { ignoreVary: true }).then((hit) => hit ?? fetch(e.request)));
 });
