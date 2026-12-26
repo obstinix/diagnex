@@ -88,7 +88,7 @@ Searching the web for a symptom often leads to a page about the worst case, or t
 | Feature | What it does |
 |---|---|
 | **Plain English input** | Understands 116 symptoms and everyday words for them, including what you do *not* have: "throbbing headache, no fever". It shows what it understood, and you can correct it. |
-| **Body map** | Tap an area of a front or back view to see its symptoms. The chips and a search do the same job. |
+| **Body map** | A slide of its own, on the front page and in the check. Tap an area of a front or back view to see its symptoms. The chips and a search do the same job. |
 | **Instant danger warnings** | Appear while you type, with your country's emergency number or a crisis helpline. No animation delays them. |
 | **Readings** | Temperature in °C or °F, resting pulse and oxygen level, coloured by published limits. |
 | **Follow-up questions** | Up to six, danger signs first. Each answer can change the result. |
@@ -412,7 +412,7 @@ flowchart LR
 | Part | Used for |
 |---|---|
 | [React 19](https://react.dev), [TypeScript](https://www.typescriptlang.org) | Interface and engine, in strict mode |
-| [Ionic React 8](https://ionicframework.com) | Tabs, page changes, slider and other controls |
+| [Ionic React 8](https://ionicframework.com) | Page changes, slider and other controls |
 | [Vite](https://vite.dev) | Development and builds |
 | [Chart.js](https://www.chartjs.org) | Bars, radar and gauge |
 | [jsPDF](https://github.com/parallax/jsPDF) | PDF report |
@@ -492,12 +492,12 @@ diagnex/
 
 ### A check
 
-1. On **Home**, tap symptoms, point to them on the body map, or write a sentence. "You have" and "You do not have" show what was understood. Tap an entry to correct it.
+1. Open **Check**. Tap symptoms, switch to the **Body map** slide and point to them, or write a sentence. The front page has the same body map, and takes your choices along. "You have" and "You do not have" show what was understood. Tap an entry to correct it.
 2. Enter your age. Sex at birth, duration, pain and readings are optional, and make the result more useful.
 3. Press **Analyze Symptoms** and answer the questions. "Not sure" is a fine answer.
 4. Read the level first, then the reasons.
 
-<img src="assets/screenshots/home.webp" alt="Home with the body map: the chest is selected and its symptoms are listed" width="900">
+<img src="assets/screenshots/home.webp" alt="The check with its body map slide: the chest is selected and its symptoms are listed" width="900">
 
 ### Saving and comparing
 
