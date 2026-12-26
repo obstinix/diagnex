@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts && playwright test",
     "sources": "node scripts/check-sources.ts",
-    "icons": "node scripts/icons.ts"
+    "icons": "node scripts/icons.ts",
+    "stats": "node scripts/stats.ts"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "6.0.0",
