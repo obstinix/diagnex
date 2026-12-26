@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 
 const axe = readFileSync('node_modules/axe-core/axe.min.js', 'utf8');
 /** No accessibility violation, and nothing wider than the screen. Ionic scrolls inside the page, so that scroller is measured too. */
 async function check(page: Page) {
   await page.waitForTimeout(700); // page and card transitions are fading in, which axe would read as low contrast
   await page.evaluate(axe);
-  const bad = await page.evaluate(async () => (await (window as never as { axe: { run: () => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).slice(0, 3)}`));
+  const bad = await page.evaluate(async () => (await (window as never as { axe: { run: (o: object) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }> } }).axe.run({ rules: { 'target-size': { enabled: true }, 'label-content-name-mismatch': { enabled: true } } })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).slice(0, 3)}`));
   expect(bad).toEqual([]);
   for (const width of [320, 375, 820, 1280]) {
     await page.setViewportSize({ width, height: 800 });
@@ -244,7 +245,7 @@ test('history compares two checks, shows readings, and deletes', async ({ page }
   await page.goto('/history');
   for (const box of await page.getByRole('checkbox').all()) await box.check();
   const compare = page.getByRole('region', { name: 'Less urgent than before' });
-  await expect(compare).toContainText('Shortness of breath'); await expect(compare).toContainText('39.2 °C → 37.4 °C');
+  await expect(compare).toContainText('Shortness of breath'); await expect(compare).toContainText(/39\.2 °C.* to .*37\.4 °C/);
   await expect(page.getByRole('img', { name: /^Temperature: 39.2 °C on 18 Dec, 37.4 °C on 20 Dec/ })).toBeVisible();
   await check(page);
   await page.getByRole('button', { name: /Chest infection/ }).click(); await page.getByRole('button', { name: 'Delete', exact: true }).click();
@@ -293,4 +294,23 @@ test.describe('without the offline copy', () => {
 
 test('every page names itself in the tab', async ({ page }) => {
   for (const [path, name] of [['/history', 'History'], ['/doctors', 'Find care'], ['/profile', 'Profile'], ['/results', 'Results'], ['/about', 'How it works']] as const) { await page.goto(path); await expect(page).toHaveTitle(`${name} - Diagnex`); }
+});
+
+test('a whole check works with the keyboard alone', async ({ page }) => {
+  await page.goto('/home'); await page.getByLabel('Describe your symptoms').focus(); await page.keyboard.type('throbbing headache');
+  const to = async (what: ReturnType<Page['getByRole']>) => { for (let i = 0; i < 80; i++) { if (await what.evaluate((e) => e === document.activeElement || !!e.shadowRoot?.activeElement || e.getRootNode() instanceof ShadowRoot && (e.getRootNode() as ShadowRoot).activeElement === e)) return; await page.keyboard.press('Tab'); } throw new Error('never reached by keyboard'); };
+  await to(page.getByLabel('Age', { exact: true })); await page.keyboard.type('34');
+  await to(page.getByRole('slider')); await page.keyboard.press('ArrowRight'); await expect(page.locator('.pain b')).toHaveText('2');
+  await to(page.getByRole('button', { name: 'Analyze Symptoms' })); await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'A few questions first' })).toBeFocused();
+  await to(page.getByRole('button', { name: 'See My Results' })); await page.keyboard.press('Enter');
+  await expect(await title(page)).toBeFocused();
+});
+
+test('charts, map and PDF stay out of the first download, and the main file stays small', async ({ page }) => {
+  const scripts: string[] = []; page.on('request', (r) => { if (r.resourceType() === 'script' && !r.serviceWorker()) scripts.push(r.url()); });
+  await page.goto('/home'); await expect(await title(page)).toBeVisible();
+  expect(scripts.filter((u) => /Charts|CareMap|report/.test(u))).toEqual([]);
+  const main = readdirSync('dist/assets').filter((f) => /^index-.*\.js$/.test(f)); expect(main).toHaveLength(1);
+  expect(gzipSync(readFileSync(`dist/assets/${main[0]}`)).length).toBeLessThan(240_000);
 });
