@@ -1,7 +1,10 @@
 import React from 'react';
-import { IonPage, IonContent, IonIcon, useIonRouter, useIonViewWillEnter } from '@ionic/react';
+import { IonPage, IonHeader, IonContent, IonIcon, useIonRouter, useIonViewWillEnter } from '@ionic/react';
 import { arrowForwardOutline, arrowDownOutline } from 'ionicons/icons';
 import { CONDITIONS, RULES, SYMPTOM_IDS } from '../engine/index.ts';
+import BodyPicker from '../components/BodyPicker';
+import { Alarm } from '../components/TopBar';
+import { useSession } from '../session';
 import Logo from '../components/Logo';
 import PageLink from '../components/PageLink';
 import { Roll, RollNumber } from '../components/Roll';
@@ -11,11 +14,13 @@ import '../theme/landing.css';
 const FACTS = [[CONDITIONS.length, 'Conditions with NHS sources'], [RULES.length, 'Danger checks, run first'], [SYMPTOM_IDS.length, 'Symptoms it understands'], ['100%', 'Free, and works offline']] as const;
 
 const Landing: React.FC = () => {
-  const router = useIonRouter();
+  const router = useIonRouter(), { now, flip } = useSession(), chosen = SYMPTOM_IDS.filter((id) => now.answers[id] === true).length;
   useIonViewWillEnter(() => { document.title = 'Diagnex: know what your body is telling you'; });
   return (
     <IonPage>
-      <IonContent fullscreen style={{ '--background': '#FFF5F7' }}>
+      <IonHeader className="ion-no-border landing-alarm"><Alarm /></IonHeader>
+      <IonContent style={{ '--background': '#FFF5F7' }}>
+        <PageLink to="/" className="brand landing-brand" aria-label="Diagnex, front page"><Logo className="beat" size={32} />Diagnex</PageLink>
         
         <div className="landing-bg">
           <div className="blob-1"></div>
@@ -94,9 +99,20 @@ const Landing: React.FC = () => {
           </div>
         </div>
 
+        {/* SECOND SLIDE: THE BODY */}
+        <section className="body-slide" aria-labelledby="where">
+          <div>
+            <h2 id="where">Where does it bother you?</h2>
+            <p className="body-lede">Point to it, and pick what you feel. Your choices go with you to the check.</p>
+            <BodyPicker answers={now.answers} onToggle={flip}>
+              <div className="body-go" aria-live="polite">{chosen > 0 && <button type="button" className="analyze-button" onClick={() => router.push('/home')}><Roll>{`Check ${chosen} symptom${chosen === 1 ? '' : 's'}`}</Roll></button>}</div>
+            </BodyPicker>
+          </div>
+        </section>
+
         {/* STATS SECTION */}
         <div style={{ background: '#FFFFFF', padding: '80px 24px', borderBottom: '1px solid #F0D6DA' }}>
-          <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '40px', textAlign: 'center' }}>
+          <div style={{ maxWidth: '1000px', margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '40px', textAlign: 'center' }}>
             {FACTS.map(([n, label]) => (
               <div key={label}>
                 <div style={{ fontFamily: 'var(--font-display)', fontSize: '56px', fontWeight: 700, color: '#E85A5A' }}><RollNumber value={String(n)} /></div>
@@ -147,7 +163,7 @@ const Landing: React.FC = () => {
         </div>
 
         {/* FOOTER */}
-        <div style={{ background: '#1A1A1A', color: 'white', padding: '60px 24px', textAlign: 'center' }}>
+        <div className="landing-foot" style={{ background: '#1A1A1A', color: 'white', padding: '60px 24px', textAlign: 'center' }}>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: '32px', fontWeight: 700, marginBottom: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px' }}><Logo size={36} small="#FADADD" large="#FF8A80" />Diagnex</div>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#A0A0A0', maxWidth: '400px', margin: '0 auto 8px auto' }}>Not a substitute for professional medical advice. In an emergency, call your local emergency number.</p>
           <p style={{ fontFamily: 'var(--font-body)', fontSize: '14px', color: '#A0A0A0' }}>Made with ❤️ for better health awareness</p>

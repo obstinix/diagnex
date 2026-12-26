@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { IonPage, IonContent, IonButton, IonRange, IonButtons, IonIcon, IonSegment, IonSegmentButton, IonLabel, useIonRouter } from '@ionic/react';
-import { settingsOutline, alertCircleOutline } from 'ionicons/icons';
+import { settingsOutline, bodyOutline, listOutline, alertCircleOutline } from 'ionicons/icons';
+import BodyPicker from '../components/BodyPicker';
 import FollowUpFlow from '../components/FollowUpFlow';
-import Logo from '../components/Logo';
 import { Roll } from '../components/Roll';
 import SymptomChips from '../components/SymptomChips';
 import TopBar from '../components/TopBar';
@@ -16,13 +16,13 @@ const DURATION = [['1', 'Today or yesterday'], ['3', '2 to 3 days'], ['6', '4 to
 const VITALS = [['pulse', 'Heart Rate (BPM)', 'e.g. 72'], ['temperature', 'Temp (°F or °C)', 'e.g. 98.6'], ['oxygen', 'SpO₂ (%)', 'e.g. 98']] as const;
 
 const Home: React.FC = () => {
-  const { draft, change, mark, answer, profile, setProfile, now, finish } = useSession();
+  const { draft, change, mark, flip, answer, profile, setProfile, now, finish } = useSession();
   const router = useIonRouter(), box = useRef<HTMLDivElement>(null), form = useRef<HTMLFormElement>(null);
-  const [error, setError] = useState(''), [asked, setAsked] = useState<SymptomId[]>();
+  const [error, setError] = useState(''), [asked, setAsked] = useState<SymptomId[]>(), [slide, setSlide] = useState<'list' | 'body'>('list');
   const { answers, heard, inputs } = now, view = now.outcome.ok ? now.outcome.view : undefined;
   const yes = SYMPTOM_IDS.filter((id) => answers[id] === true), no = SYMPTOM_IDS.filter((id) => answers[id] === false);
   const broken = Object.values(inputs).some((i) => i.error), about = (patch: Partial<Profile>) => { setProfile({ ...profile, ...patch }); setError(''); };
-  const toggle = (id: SymptomId) => { setError(''); mark(id, answers[id] === true ? (heard[id] ? false : undefined) : true); };
+  const toggle = (id: SymptomId) => { setError(''); flip(id); };
 
   const shown = useRef(false);
   useEffect(() => { if (!asked && !shown.current) return; shown.current = true; box.current?.scrollIntoView({ block: 'start' }); box.current?.querySelector('h1')?.focus({ preventScroll: true }); }, [asked]);
@@ -44,7 +44,6 @@ const Home: React.FC = () => {
   return (
     <IonPage>
       <TopBar name="Check symptoms" warn
-        title={<div className="brand"><div><Logo className="beat" size={28} small="#FADADD" large="#fff" />Diagnex</div><small>Private Symptom Checker</small></div>}
         end={<IonButtons slot="end"><IonButton routerLink="/profile" aria-label="Your profile"><IonIcon slot="icon-only" icon={settingsOutline} aria-hidden="true" /></IonButton></IonButtons>} />
       <IonContent className="home-content">
         <div className="home-glow" />
@@ -60,7 +59,8 @@ const Home: React.FC = () => {
               <h1 className="underlined" tabIndex={-1}>What’s bothering you?</h1>
               <div className="home-columns">
                 <div>
-                  <SymptomChips answers={answers} onToggle={toggle} />
+                  <div className="slide-switch" role="group" aria-label="How to choose symptoms">{([['list', 'Symptoms', listOutline], ['body', 'Body map', bodyOutline]] as const).map(([k, t, icon]) => <button key={k} type="button" aria-pressed={slide === k} onClick={() => setSlide(k)}><IonIcon icon={icon} aria-hidden="true" />{t}</button>)}</div>
+                  <div className={`slide ${slide}`} key={slide}>{slide === 'list' ? <SymptomChips answers={answers} onToggle={toggle} /> : <BodyPicker answers={answers} onToggle={toggle} />}</div>
                 </div>
                 <div>
                   <div className="custom-textarea">

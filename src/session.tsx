@@ -25,7 +25,7 @@ export const known = (c: Case) => withReadings(c.answers, c.readings);
 
 export interface Finished { draft: Draft; profile: Profile; at: Date }
 interface Session {
-  draft: Draft; change: (patch: Partial<Draft>) => void; mark: (id: SymptomId, value: boolean | undefined) => void;
+  draft: Draft; change: (patch: Partial<Draft>) => void; mark: (id: SymptomId, value: boolean | undefined) => void; /** Taps a symptom on or off. */ flip: (id: SymptomId) => void;
   profile: Profile; setProfile: (p: Profile) => void;
   now: Case; finished: Finished | undefined; finish: () => void; answer: (id: SymptomId, value: boolean | undefined) => void; restart: () => void; open: (h: Saved) => void; tell: (answers: Answers) => void;
 }
@@ -41,6 +41,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     draft, now, profile, setProfile, finished,
     change: (patch) => setDraft((d) => ({ ...d, ...patch })),
     mark: (id, value) => setDraft((d) => put(d, id, value)),
+    flip: (id) => setDraft((d) => put(d, id, now.answers[id] === true ? (now.heard[id] ? false : undefined) : true)),
     answer: (id, value) => { setDraft((d) => put(d, id, value, value === undefined)); setFinished((f) => f && { ...f, draft: put(f.draft, id, value, value === undefined) }); },
     finish: () => setFinished({ draft, profile, at: new Date() }),
     // Opens a saved check with the age and sex it was made with.
